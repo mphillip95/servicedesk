@@ -68,7 +68,7 @@ def run(p):
 
 	tech.get_by_role("button", name="Antwort an Kunden").click()
 	dialog = tech.locator(".modal.show")
-	dialog.locator(".ql-editor").fill("Der Drucker läuft wieder.")
+	dialog.locator(".ql-editor[contenteditable=true]").fill("Der Drucker läuft wieder.")
 	dialog.locator("[data-fieldname=send_email] input").uncheck()
 	shot(tech, "06b-antwort")
 	dialog.get_by_role("button", name="Senden").click()

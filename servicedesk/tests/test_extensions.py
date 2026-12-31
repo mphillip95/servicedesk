@@ -214,7 +214,8 @@ class TestContracts(ServicedeskTestCase):
 		contract = self.contract()
 		name = self.ticket()
 		self.worked(name, 50, ago=300)
-		self.assertTrue(contract.reload() or contract.last_warning.endswith("|80"))
+		contract.reload()
+		self.assertTrue(contract.last_warning.endswith("|80"))
 		self.worked(name, 30, ago=100)
 		contract.reload()
 		self.assertTrue(contract.last_warning.endswith("|100"))
@@ -283,16 +284,22 @@ class TestRecurring(ServicedeskTestCase):
 
 		doc.db_set("next_date", add_days(nowdate(), -5))
 		recurring.create_due()
-		self.assertEqual(doc.reload() or doc.last_issue, first, "Das vorige Ticket ist noch offen")
+		doc.reload()
+		self.assertEqual(doc.last_issue, first, "Das vorige Ticket ist noch offen")
 		tickets.set_status(first, "Geschlossen")
 		doc.db_set("next_date", add_days(nowdate(), -5))
 		recurring.create_due()
-		self.assertNotEqual(doc.reload() or doc.last_issue, first)
+		doc.reload()
+		self.assertNotEqual(doc.last_issue, first)
 
 
 class TestMail(ServicedeskTestCase):
 	def setUp(self):
 		super().setUp()
+		# send_mail fängt Fehler ab, damit keine Antwort verloren geht. Im Test sollen sie auffallen
+		patcher = patch("servicedesk.utils.frappe.log_error", side_effect=self.show_error)
+		patcher.start()
+		self.addCleanup(patcher.stop)
 		if not frappe.db.exists("Email Account", "SD Support"):
 			frappe.get_doc(
 				{
@@ -311,6 +318,9 @@ class TestMail(ServicedeskTestCase):
 		configure(
 			email_account="SD Support", mail_on_create=1, mail_on_status=1, mail_on_close=1, mail_staff=1
 		)
+
+	def show_error(self, title=None, *args, **kwargs):
+		print(title, frappe.get_traceback())
 
 	def queue(self, issue, to):
 		names = frappe.get_all(
@@ -624,9 +634,9 @@ class TestKnowledge(ServicedeskTestCase):
 		self.assertEqual(knowledge.manifest()["known"]["Servicedesk/Drucker.md"], "h2")
 		self.assertEqual(knowledge.remove(["Servicedesk/Drucker.md"]), 1)
 		self.assertNotIn("Servicedesk/Drucker.md", knowledge.manifest()["known"])
-		self.assertRaises(
-			frappe.PermissionError, frappe.get_doc("Issue", self.ticket()).check_permission, "read"
-		)
+		issue = frappe.get_doc("Issue", self.ticket())
+		frappe.set_user(self.sync_user)
+		self.assertFalse(issue.has_permission("read"))
 
 	def test_bad_paths_are_skipped(self):
 		for path in ("../x.md", "bild.png", ""):

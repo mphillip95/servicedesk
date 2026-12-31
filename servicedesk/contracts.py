@@ -32,7 +32,7 @@ def get_period(contract, day):
 	months = MONTHS.get(contract.period)
 	if not months:
 		return getdate(contract.start_date), getdate(contract.end_date) if contract.end_date else None
-	first = get_first_day(day.replace(month=(day.month - 1) // months * months + 1))
+	first = get_first_day(day.replace(day=1, month=(day.month - 1) // months * months + 1))
 	return getdate(first), getdate(get_last_day(add_months(first, months - 1)))
 
 

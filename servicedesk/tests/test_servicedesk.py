@@ -29,6 +29,8 @@ class ServicedeskTestCase(FrappeTestCase):
 			doc.save()
 		cls.other = make_customer("SD Kunde Zwei", FREMD)
 		make_activity()
+		# tearDown nimmt nach jedem Test alles zurück, die Stammdaten sollen bleiben
+		frappe.db.commit()
 
 	def setUp(self):
 		frappe.set_user("Administrator")
@@ -59,6 +61,8 @@ class ServicedeskTestCase(FrappeTestCase):
 		if hasattr(frappe.local, "request"):
 			del frappe.local.request
 		frappe.set_user("Administrator")
+		frappe.db.rollback()
+		frappe.clear_document_cache("Servicedesk Settings", "Servicedesk Settings")
 
 	def ticket(self, user=ANNA, **kwargs):
 		frappe.set_user(user)

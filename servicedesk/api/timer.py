@@ -63,13 +63,22 @@ def start(issue: str) -> dict:
 			"issue": issue,
 			"subject": doc.subject,
 			"user": user,
-			"from_time": now_datetime(),
+			"from_time": begin(user),
 			"activity_type": settings().default_activity_type,
 			"is_billable": settings().billable_by_default,
 		}
 	)
 	entry.insert()
 	return describe(entry)
+
+
+def begin(user: str):
+	"""Jetzt, aber nie vor dem Ende der letzten Zeit. ERPNext lehnt sonst beide Zeilen als Überschneidung ab."""
+	last = frappe.db.get_value(
+		"Ticket Time Entry", {"user": user, "to_time": ["is", "set"]}, "to_time", order_by="to_time desc"
+	)
+	now = now_datetime()
+	return max(now, get_datetime(last)) if last else now
 
 
 def finish(entry):

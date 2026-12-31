@@ -149,6 +149,7 @@ CUSTOM_FIELDS = {
 			"depends_on": "eval:!doc.__islocal",
 		},
 		{"fieldname": "sd_time_html", "fieldtype": "HTML", "insert_after": "sd_time_section"},
+		{"fieldname": "sd_time_totals", "fieldtype": "Section Break", "insert_after": "sd_time_html"},
 		{
 			"fieldname": "sd_total_hours",
 			"label": "Stunden gesamt",
@@ -156,7 +157,7 @@ CUSTOM_FIELDS = {
 			"precision": "2",
 			"read_only": 1,
 			"no_copy": 1,
-			"insert_after": "sd_time_html",
+			"insert_after": "sd_time_totals",
 		},
 		{"fieldname": "sd_time_cb", "fieldtype": "Column Break", "insert_after": "sd_total_hours"},
 		{

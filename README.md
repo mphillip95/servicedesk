@@ -1,10 +1,12 @@
 # Servicedesk für ERPNext
 
-Ticketsystem als App für ERPNext v15: Tickets, Kundenportal, Zeiterfassung mit Uhr, Kundenauswertung als PDF und Gerätesynchronisierung aus Tactical RMM.
+Ticketsystem als App für ERPNext v15: Tickets, Kundenportal, E-Mail, Zeiterfassung mit Uhr, Wartungsverträge, Wissensdatenbank mit Obsidian-Abgleich, Kundenauswertung als PDF sowie Geräte, Alarme und Schwachstellenprüfung über Tactical RMM.
 
 Die App baut auf dem ERPNext-Doctype **Issue** auf. SLAs, E-Mail-Eingang, Zuweisungsregeln und Timesheets von ERPNext funktionieren damit weiter.
 
 ## Installation
+
+Das Repository ist privat. Der Server braucht deshalb Lesezugriff, zum Beispiel über einen Deploy Key und die SSH-Adresse `git@github.com:mphillip95/servicedesk.git`.
 
 ```bash
 bench get-app https://github.com/mphillip95/servicedesk
@@ -21,7 +23,9 @@ Vorher ein Backup anlegen: `bench --site DEINE-SEITE backup --with-files`. Bei D
 2. Beim Mitarbeiter das Feld **Benutzer-ID** setzen, damit Zeiten dem richtigen Mitarbeiter zugeordnet werden.
 3. In den **Servicedesk-Einstellungen** eine Standard-Tätigkeit wählen. Sie bestimmt den Stundensatz.
 4. Am Kunden über **Servicedesk → Portalzugang anlegen** Zugänge vergeben.
-5. Optional Tactical RMM verbinden (siehe unten).
+5. Support-Postfach einrichten (siehe E-Mail).
+6. Unter **Support Settings → Pause SLA On** den Status `On Hold` eintragen, wenn SLAs beim Warten auf Kunden pausieren sollen.
+7. Optional Tactical RMM, Schwachstellenprüfung und Obsidian verbinden (siehe unten).
 
 ## Tickets
 
@@ -30,17 +34,37 @@ Vorher ein Backup anlegen: `bench --site DEINE-SEITE backup --with-files`. Bei D
 | Neu | beim Anlegen |
 | Zugewiesen | sobald es einen Verantwortlichen gibt |
 | In Bearbeitung | sobald die Uhr startet |
+| Wartet auf Kunde | von Hand, mit einer Antwort oder beim Einholen einer Freigabe. Eine Kundenantwort beendet das Warten |
 | Geschlossen | durch Techniker oder Kunde, eine Kundenantwort öffnet das Ticket wieder |
 
 Arten: Incident, Major Incident, Service Request, Change Request, Task, Ticket. Welche davon Kunden wählen können, steht am jeweiligen **Issue Type**.
 
-Der ERPNext-Status (`Open`/`Closed`) läuft im Hintergrund mit, weil SLA und E-Mail-Eingang ihn brauchen.
+Der ERPNext-Status (`Open`/`On Hold`/`Closed`) läuft im Hintergrund mit, weil SLA und E-Mail-Eingang ihn brauchen.
+
+**Freigaben:** Change Requests brauchen eine Freigabe, bevor die Uhr startet. Der Kunde gibt im Portal frei, oder ein Techniker gibt selbst frei. Weitere Arten lassen sich am **Issue Type** umstellen.
+
+**Verknüpfte Tickets:** Über das Feld für das übergeordnete Ticket hängen Meldungen zur selben Ursache zusammen. Antworten und Schließen gehen auf Wunsch an alle.
+
+**Wiederkehrende Tickets** und **Textbausteine** haben eigene Listen im Servicedesk-Arbeitsbereich. Ein wiederkehrendes Ticket wird erst neu angelegt, wenn das vorige geschlossen ist.
+
+## E-Mail
+
+Am besten ein eigenes Postfach wie `support@…` verwenden, kein persönliches: Jede eingehende Nachricht wird zum Ticket.
+
+1. **Email Account** anlegen, Ein- und Ausgang aktivieren und **Append To** auf `Issue` stellen. Bei IMAP steht das Feld in der Zeile des Ordners.
+2. Das Konto in den **Servicedesk-Einstellungen** als Support-Postfach wählen und dort das Postfach prüfen lassen.
+
+Kunden bekommen eine Nachricht bei Eingang, Statuswechsel und Abschluss. Antworten sie per E-Mail, landet die Antwort im Ticket.
 
 ## Zeiterfassung
 
 **Jetzt bearbeiten** startet die Uhr, **Uhr stoppen** beendet sie. Pro Benutzer läuft genau eine Uhr. Wer auf einem anderen Ticket startet, stoppt die alte automatisch.
 
 Jede Zeit landet als Zeile in einem Timesheet-Entwurf je Mitarbeiter und Kunde (pro Tag, Woche oder Monat). Änderungen im Timesheet kommen zum Ticket zurück. Gebuchte Zeiten sind gesperrt. Kann eine Zeit nicht übertragen werden, etwa wegen einer Überschneidung, bleibt sie am Ticket gespeichert und der Grund steht daneben.
+
+## Wartungsverträge
+
+Ein **Servicedesk Contract** enthält ein Stundenkontingent pro Monat, Quartal, Jahr oder für die ganze Laufzeit, auf Wunsch mit Übertrag. Verrechenbare Zeiten zehren zuerst das Kontingent auf, erst der Rest wird verrechenbar ins Timesheet übertragen. Techniker werden vor dem Aufbrauchen gewarnt, Kunden sehen den Stand im Portal. Die Vertragsgebühr selbst wird nicht automatisch in Rechnung gestellt.
 
 ## Kundenportal
 
@@ -53,6 +77,20 @@ Unter `/servicedesk`. Kunden sehen alle Tickets ihrer Firma, auch die von Kolleg
 ## Tactical RMM
 
 API-Schlüssel eines Benutzers mit Leserechten auf Agents eintragen. Alle 15 Minuten werden die Clients gelesen, geschrieben wird im RMM nichts. RMM-Kunden mit gleichem Namen werden automatisch zugeordnet, die übrigen in den Einstellungen von Hand.
+
+**Alarme als Tickets** (braucht zusätzlich das Recht *List Alerts*): Alarme, die länger als die eingestellte Zeit anstehen, werden zu Tickets. Gleiche Alarme desselben Geräts sammeln sich in einem Ticket. Erledigt sich der Alarm, bevor jemand das Ticket übernimmt, schließt es sich von selbst.
+
+**Schwachstellen** (braucht *List Software*): Jede Nacht wird die installierte Software mit der [NVD](https://nvd.nist.gov) und der CISA-Liste ausgenutzter Lücken verglichen. Pro Kunde entsteht ein Ticket mit Geräten, Programmen und der Mindestversion. An die NVD gehen nur Produkt und Version, keine Kundendaten. Geprüft werden nur Programme aus der Liste **Servicedesk Software Product**. Windows-Updates gehören nicht dazu. Ein Treffer ist ein Hinweis, kein Beweis, und kein Treffer keine Garantie.
+
+## Wissensdatenbank und Obsidian
+
+Artikel entstehen in Obsidian oder aus einem Ticket (**Als Wissensartikel speichern**). Obsidian führt: Artikel mit einer Notiz werden dort bearbeitet.
+
+1. Ordner `obsidian-plugin/servicedesk-wissen` nach `<Vault>/.obsidian/plugins/` kopieren und das Plugin aktivieren.
+2. In ERPNext einen Benutzer nur mit der Rolle **Servicedesk Wissen** anlegen und API-Schlüssel erzeugen.
+3. Im Plugin Adresse, `Schlüssel:Geheimnis` und Ordner eintragen.
+
+Übertragen wird nur der gewählte Ordner. Kunden sehen eine Notiz erst mit `portal: true` in den Eigenschaften. Bilder werden nicht übertragen.
 
 ## Entwicklung
 
