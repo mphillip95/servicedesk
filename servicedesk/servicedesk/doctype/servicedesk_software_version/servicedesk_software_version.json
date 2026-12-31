@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "autoname": "format:{product} {version}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "version",
+  "checked_on",
+  "cb1",
+  "max_score",
+  "cve_count",
+  "exploited",
+  "fixed_in",
+  "sb1",
+  "cves"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Programm",
+   "options": "Servicedesk Software Product",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Version",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "checked_on",
+   "fieldtype": "Datetime",
+   "label": "Geprüft am",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_score",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Höchster CVSS-Wert",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cve_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Bekannte Schwachstellen",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exploited",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Wird aktiv ausgenutzt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fixed_in",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Behoben ab Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "cves",
+   "fieldtype": "Small Text",
+   "label": "Schwerste Schwachstellen",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Software Version",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Support Team"
+  }
+ ],
+ "sort_field": "max_score",
+ "sort_order": "DESC",
+ "states": []
+}

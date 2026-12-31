@@ -13,10 +13,16 @@
   "billing_increment",
   "take_on_start",
   "warn_after_hours",
-  "tab_portal",
+  "tab_mail",
+  "email_account",
+  "cb_mail",
+  "sb_mail_customer",
   "mail_on_create",
+  "mail_on_status",
   "mail_on_close",
-  "cb2",
+  "cb_mail2",
+  "mail_staff",
+  "tab_portal",
   "portal_devices",
   "tab_rmm",
   "rmm_enabled",
@@ -26,8 +32,30 @@
   "cb3",
   "rmm_last_sync",
   "rmm_last_result",
+  "sb_alerts",
+  "rmm_alerts",
+  "rmm_alert_level",
+  "rmm_alert_delay",
+  "cb_alerts",
+  "rmm_alert_priority",
+  "rmm_alert_internal",
+  "rmm_alert_close",
+  "rmm_alerts_since",
   "sb_map",
-  "rmm_clients"
+  "rmm_clients",
+  "tab_vuln",
+  "vuln_enabled",
+  "vuln_tickets",
+  "vuln_min_score",
+  "vuln_internal",
+  "cb_vuln",
+  "nvd_api_key",
+  "vuln_last_run",
+  "vuln_last_result",
+  "vuln_unknown",
+  "tab_wissen",
+  "obsidian_vault",
+  "wissen_portal"
  ],
  "fields": [
   {
@@ -88,25 +116,59 @@
    "non_negative": 1
   },
   {
+   "fieldname": "tab_mail",
+   "fieldtype": "Tab Break",
+   "label": "E-Mail"
+  },
+  {
+   "description": "Nachrichten an Kunden gehen von hier hinaus, Antworten kommen hier an und landen im Ticket. Am besten ein eigenes Postfach wie support@…, kein persönliches.",
+   "fieldname": "email_account",
+   "fieldtype": "Link",
+   "label": "Support-Postfach",
+   "options": "Email Account"
+  },
+  {
+   "fieldname": "cb_mail",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sb_mail_customer",
+   "fieldtype": "Section Break",
+   "label": "Kunden benachrichtigen"
+  },
+  {
+   "default": "1",
+   "fieldname": "mail_on_create",
+   "fieldtype": "Check",
+   "label": "Ticketeingang bestätigen"
+  },
+  {
+   "default": "1",
+   "fieldname": "mail_on_status",
+   "fieldtype": "Check",
+   "label": "Bei „In Bearbeitung“ und „Wartet auf Kunde“"
+  },
+  {
+   "default": "1",
+   "fieldname": "mail_on_close",
+   "fieldtype": "Check",
+   "label": "Beim Schließen"
+  },
+  {
+   "fieldname": "cb_mail2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Neues Ticket, Zuweisung, Kundenantwort, Freigabe. In ERPNext erscheint der Hinweis immer.",
+   "fieldname": "mail_staff",
+   "fieldtype": "Check",
+   "label": "Techniker zusätzlich per E-Mail benachrichtigen"
+  },
+  {
    "fieldname": "tab_portal",
    "fieldtype": "Tab Break",
    "label": "Kundenportal"
-  },
-  {
-   "default": "0",
-   "fieldname": "mail_on_create",
-   "fieldtype": "Check",
-   "label": "Kunden den Ticketeingang per E-Mail bestätigen"
-  },
-  {
-   "default": "0",
-   "fieldname": "mail_on_close",
-   "fieldtype": "Check",
-   "label": "Kunden per E-Mail informieren, wenn ein Ticket geschlossen wird"
-  },
-  {
-   "fieldname": "cb2",
-   "fieldtype": "Column Break"
   },
   {
    "default": "1",
@@ -163,6 +225,68 @@
    "read_only": 1
   },
   {
+   "fieldname": "sb_alerts",
+   "fieldtype": "Section Break",
+   "label": "Alarme als Ticket"
+  },
+  {
+   "default": "0",
+   "depends_on": "rmm_enabled",
+   "description": "Prüft alle 5 Minuten. Alarme von vor dem Einschalten werden nicht übernommen.",
+   "fieldname": "rmm_alerts",
+   "fieldtype": "Check",
+   "label": "Aus RMM-Alarmen Tickets anlegen"
+  },
+  {
+   "default": "Error",
+   "depends_on": "rmm_alerts",
+   "fieldname": "rmm_alert_level",
+   "fieldtype": "Select",
+   "label": "Ab Schweregrad",
+   "options": "Error\nWarning"
+  },
+  {
+   "default": "10",
+   "depends_on": "rmm_alerts",
+   "description": "Ein kurzer Neustart erzeugt so kein Ticket.",
+   "fieldname": "rmm_alert_delay",
+   "fieldtype": "Int",
+   "label": "Erst nach (Minuten)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_alerts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "rmm_alerts",
+   "fieldname": "rmm_alert_priority",
+   "fieldtype": "Link",
+   "label": "Priorität",
+   "options": "Issue Priority"
+  },
+  {
+   "default": "1",
+   "depends_on": "rmm_alerts",
+   "fieldname": "rmm_alert_internal",
+   "fieldtype": "Check",
+   "label": "Alarmtickets im Kundenportal verbergen"
+  },
+  {
+   "default": "1",
+   "depends_on": "rmm_alerts",
+   "fieldname": "rmm_alert_close",
+   "fieldtype": "Check",
+   "label": "Ticket schließen, wenn der Alarm behoben ist und noch niemand daran gearbeitet hat"
+  },
+  {
+   "depends_on": "rmm_alerts",
+   "fieldname": "rmm_alerts_since",
+   "fieldtype": "Datetime",
+   "label": "Alarme ab",
+   "read_only": 1
+  },
+  {
    "fieldname": "sb_map",
    "fieldtype": "Section Break",
    "label": "Zuordnung der Kunden"
@@ -172,6 +296,89 @@
    "fieldname": "rmm_clients",
    "fieldtype": "Table",
    "options": "Servicedesk RMM Client"
+  },
+  {
+   "fieldname": "tab_vuln",
+   "fieldtype": "Tab Break",
+   "label": "Schwachstellen"
+  },
+  {
+   "default": "0",
+   "description": "Liest die Softwarelisten aus Tactical RMM. An die öffentliche Datenbank NVD gehen nur Programmname und Version, keine Kunden- oder Gerätedaten.",
+   "fieldname": "vuln_enabled",
+   "fieldtype": "Check",
+   "label": "Installierte Software jede Nacht auf bekannte Schwachstellen prüfen"
+  },
+  {
+   "default": "1",
+   "depends_on": "vuln_enabled",
+   "fieldname": "vuln_tickets",
+   "fieldtype": "Check",
+   "label": "Update-Tickets anlegen, eines je Kunde"
+  },
+  {
+   "default": "7",
+   "depends_on": "vuln_enabled",
+   "description": "7 = hoch, 9 = kritisch. Bereits aktiv ausgenutzte Lücken zählen immer.",
+   "fieldname": "vuln_min_score",
+   "fieldtype": "Float",
+   "label": "Ab CVSS-Wert",
+   "precision": "1"
+  },
+  {
+   "default": "1",
+   "depends_on": "vuln_enabled",
+   "fieldname": "vuln_internal",
+   "fieldtype": "Check",
+   "label": "Update-Tickets im Kundenportal verbergen"
+  },
+  {
+   "fieldname": "cb_vuln",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "vuln_enabled",
+   "description": "Kostenlos auf nvd.nist.gov, beschleunigt die Prüfung etwa zehnfach.",
+   "fieldname": "nvd_api_key",
+   "fieldtype": "Password",
+   "label": "NVD-API-Schlüssel (optional)"
+  },
+  {
+   "fieldname": "vuln_last_run",
+   "fieldtype": "Datetime",
+   "label": "Letzte Prüfung",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vuln_last_result",
+   "fieldtype": "Small Text",
+   "label": "Ergebnis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vuln_unknown",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Nicht geprüfte Software",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_wissen",
+   "fieldtype": "Tab Break",
+   "label": "Wissensdatenbank"
+  },
+  {
+   "description": "Für die Schaltfläche „In Obsidian öffnen“",
+   "fieldname": "obsidian_vault",
+   "fieldtype": "Data",
+   "label": "Name des Obsidian-Vaults"
+  },
+  {
+   "default": "1",
+   "description": "Freigegeben ist nur, was in Obsidian die Eigenschaft portal: true hat.",
+   "fieldname": "wissen_portal",
+   "fieldtype": "Check",
+   "label": "Freigegebene Artikel im Kundenportal zeigen"
   }
  ],
  "index_web_pages_for_search": 0,

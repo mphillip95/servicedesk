@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "autoname": "field:alert_id",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "alert_id",
+  "message",
+  "severity",
+  "device",
+  "cb1",
+  "issue",
+  "alert_time",
+  "resolved",
+  "resolved_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "alert_id",
+   "fieldtype": "Data",
+   "label": "Alarm-ID",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Meldung",
+   "read_only": 1
+  },
+  {
+   "fieldname": "severity",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Schweregrad",
+   "read_only": 1
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Gerät",
+   "options": "Servicedesk Device",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Ticket",
+   "options": "Issue",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "alert_time",
+   "fieldtype": "Datetime",
+   "label": "Zeitpunkt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolved",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Behoben",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolved_on",
+   "fieldtype": "Datetime",
+   "label": "Behoben am",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk RMM Alert",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Support Team"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

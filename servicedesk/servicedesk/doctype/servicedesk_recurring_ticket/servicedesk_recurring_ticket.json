@@ -1,0 +1,173 @@
+{
+ "actions": [],
+ "autoname": "format:WT-{#####}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "subject",
+  "customer",
+  "issue_type",
+  "priority",
+  "responsible",
+  "device",
+  "cb1",
+  "active",
+  "frequency",
+  "start_date",
+  "end_date",
+  "next_date",
+  "skip_if_open",
+  "internal",
+  "last_issue",
+  "sb_text",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Betreff",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "issue_type",
+   "fieldtype": "Link",
+   "label": "Ticketart",
+   "options": "Issue Type"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Link",
+   "label": "Priorität",
+   "options": "Issue Priority"
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "label": "Verantwortlich",
+   "options": "User"
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Gerät",
+   "options": "Servicedesk Device"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Aktiv"
+  },
+  {
+   "default": "Monatlich",
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Wiederholung",
+   "options": "Täglich\nWöchentlich\nMonatlich\nQuartalsweise\nHalbjährlich\nJährlich",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Erstes Ticket am",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "Letztes Ticket spätestens am"
+  },
+  {
+   "fieldname": "next_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Nächstes Ticket",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "skip_if_open",
+   "fieldtype": "Check",
+   "label": "Überspringen, solange das vorige Ticket offen ist"
+  },
+  {
+   "default": "0",
+   "fieldname": "internal",
+   "fieldtype": "Check",
+   "label": "Im Kundenportal verbergen"
+  },
+  {
+   "fieldname": "last_issue",
+   "fieldtype": "Link",
+   "label": "Letztes Ticket",
+   "no_copy": 1,
+   "options": "Issue",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_text",
+   "fieldtype": "Section Break",
+   "label": "Inhalt"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Beschreibung"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Recurring Ticket",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "subject",
+ "track_changes": 1
+}

@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Servicedesk</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Offene Tickets\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Geräte\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Zeiteinträge\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheets\", \"col\": 3}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Tickets\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Einrichtung\", \"col\": 4}}]",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Servicedesk</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Offene Tickets\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Geräte\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Zeiteinträge\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheets\", \"col\": 3}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Tickets\", \"col\": 4}}, {\"id\": \"c3\", \"type\": \"card\", \"data\": {\"card_name\": \"Service und Technik\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Einrichtung\", \"col\": 4}}]",
  "creation": "2026-12-31 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -35,8 +35,8 @@
   {
    "doctype": "Workspace Link",
    "type": "Link",
-   "label": "Zeiteintrag",
-   "link_to": "Ticket Time Entry",
+   "label": "Wiederkehrendes Ticket",
+   "link_to": "Servicedesk Recurring Ticket",
    "link_type": "DocType",
    "hidden": 0,
    "is_query_report": 0,
@@ -46,8 +46,8 @@
   {
    "doctype": "Workspace Link",
    "type": "Link",
-   "label": "Gerät",
-   "link_to": "Servicedesk Device",
+   "label": "Zeiteintrag",
+   "link_to": "Ticket Time Entry",
    "link_type": "DocType",
    "hidden": 0,
    "is_query_report": 0,
@@ -79,11 +79,108 @@
   {
    "doctype": "Workspace Link",
    "type": "Card Break",
-   "label": "Einrichtung",
-   "link_count": 5,
+   "label": "Service und Technik",
+   "link_count": 6,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Wartungsvertrag",
+   "link_to": "Servicedesk Contract",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Wissensartikel",
+   "link_to": "Servicedesk Article",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "RMM-Alarm",
+   "link_to": "Servicedesk RMM Alert",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Software auf Geräten",
+   "link_to": "Servicedesk Device Software",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Software mit Schwachstellen",
+   "link_to": "Servicedesk Software Version",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Gerät",
+   "link_to": "Servicedesk Device",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Card Break",
+   "label": "Einrichtung",
+   "link_count": 7,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Textbaustein",
+   "link_to": "Servicedesk Text Block",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Geprüfte Programme",
+   "link_to": "Servicedesk Software Product",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
   },
   {
    "doctype": "Workspace Link",
@@ -159,7 +256,7 @@
    "link_to": "Issue",
    "type": "DocType",
    "doc_view": "List",
-   "stats_filter": "[[\"Issue\",\"status\",\"=\",\"Open\"]]",
+   "stats_filter": "[[\"Issue\",\"sd_status\",\"!=\",\"Geschlossen\"]]",
    "color": "Orange",
    "format": "{}"
   },

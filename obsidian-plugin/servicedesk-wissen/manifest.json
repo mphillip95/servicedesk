@@ -1,0 +1,9 @@
+{
+	"id": "servicedesk-wissen",
+	"name": "Servicedesk Wissen",
+	"version": "0.1.0",
+	"minAppVersion": "1.7.2",
+	"description": "Gleicht einen Ordner mit der Wissensdatenbank des ERPNext-Servicedesks ab.",
+	"author": "Servicedesk contributors",
+	"isDesktopOnly": false
+}

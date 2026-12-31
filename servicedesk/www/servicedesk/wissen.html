@@ -1,0 +1,24 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title | e }}{% endblock %}
+{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block page_content %}
+<div class="sdp sdp-narrow">
+	{% if article %}
+	<a class="sdp-back" href="/servicedesk/wissen">Hilfe und Anleitungen</a>
+	<h1>{{ article.title | e }}</h1>
+	<p class="sdp-meta">Stand {{ frappe.utils.format_datetime(article.modified, "dd.MM.yyyy") }}</p>
+	<div class="sdp-article sdp-content">{{ article.html }}</div>
+	<p class="sdp-meta">Hat das nicht geholfen? <a href="/servicedesk/neu">Neues Ticket anlegen</a></p>
+	{% else %}
+	<a class="sdp-back" href="/servicedesk">Meine Tickets</a>
+	<h1>Hilfe und Anleitungen</h1>
+	<form class="sdp-filter" method="get" action="/servicedesk/wissen" style="margin-top:16px">
+		<input type="search" name="q" value="{{ search | e }}" placeholder="Wonach suchen Sie?" aria-label="Anleitungen durchsuchen">
+	</form>
+	{% if articles %}
+	<ul class="sdp-list">{% for a in articles %}<li><a href="/servicedesk/wissen?artikel={{ a.name | urlencode }}"><span class="sdp-main"><strong>{{ a.title | e }}</strong>{% if a.tags %}<small>{{ a.tags | e }}</small>{% endif %}</span></a></li>{% endfor %}</ul>
+	{% else %}<div class="sdp-empty"><p>{% if search %}Zu „{{ search | e }}“ gibt es noch keine Anleitung.{% else %}Hier gibt es noch keine Anleitungen.{% endif %}</p><a href="/servicedesk/neu">Neues Ticket anlegen</a></div>{% endif %}
+	{% endif %}
+</div>
+{% endblock %}

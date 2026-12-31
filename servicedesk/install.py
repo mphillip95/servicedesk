@@ -1,6 +1,9 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.permissions import add_permission
+
+from servicedesk.integrations.vulnerabilities import add_products
 
 CUSTOM_FIELDS = {
 	"Issue": [
@@ -8,10 +11,9 @@ CUSTOM_FIELDS = {
 			"fieldname": "sd_status",
 			"label": "Bearbeitungsstatus",
 			"fieldtype": "Select",
-			"options": "Neu\nZugewiesen\nIn Bearbeitung\nGeschlossen",
+			"options": "Neu\nZugewiesen\nIn Bearbeitung\nWartet auf Kunde\nGeschlossen",
 			"default": "Neu",
 			"insert_after": "status",
-			"in_list_view": 1,
 			"in_standard_filter": 1,
 			"search_index": 1,
 			"no_copy": 1,
@@ -45,10 +47,105 @@ CUSTOM_FIELDS = {
 			"depends_on": "sd_closed_on",
 		},
 		{
+			"fieldname": "sd_parent",
+			"label": "Gehört zu Ticket",
+			"fieldtype": "Link",
+			"options": "Issue",
+			"insert_after": "sd_closed_on",
+			"search_index": 1,
+			"no_copy": 1,
+			"description": "Hauptticket, z. B. ein Major Incident",
+		},
+		{
+			"fieldname": "sd_internal",
+			"label": "Im Kundenportal verbergen",
+			"fieldtype": "Check",
+			"default": "0",
+			"insert_after": "sd_parent",
+			"description": "Der Kunde sieht das Ticket nicht und bekommt keine E-Mails dazu",
+		},
+		{
+			"fieldname": "sd_source",
+			"label": "Automatisch angelegt durch",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_internal",
+			"depends_on": "sd_source",
+			"in_standard_filter": 1,
+		},
+		{
+			"fieldname": "sd_findings",
+			"label": "Funde",
+			"fieldtype": "Long Text",
+			"hidden": 1,
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_source",
+		},
+		{
+			"fieldname": "sd_approval_section",
+			"label": "Freigabe",
+			"fieldtype": "Section Break",
+			"insert_after": "description",
+			"depends_on": "sd_approval",
+		},
+		{
+			"fieldname": "sd_approval",
+			"label": "Freigabe",
+			"fieldtype": "Select",
+			"options": "\nAusstehend\nFreigegeben\nAbgelehnt",
+			"read_only": 1,
+			"no_copy": 1,
+			"in_standard_filter": 1,
+			"insert_after": "sd_approval_section",
+		},
+		{
+			"fieldname": "sd_approval_text",
+			"label": "Was freigegeben werden soll",
+			"fieldtype": "Small Text",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_approval",
+		},
+		{
+			"fieldname": "sd_approval_requested",
+			"label": "Kunde wurde gefragt",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_approval_text",
+		},
+		{"fieldname": "sd_approval_cb", "fieldtype": "Column Break", "insert_after": "sd_approval_requested"},
+		{
+			"fieldname": "sd_approval_by",
+			"label": "Entschieden von",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_approval_cb",
+		},
+		{
+			"fieldname": "sd_approval_on",
+			"label": "Entschieden am",
+			"fieldtype": "Datetime",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_approval_by",
+		},
+		{
+			"fieldname": "sd_approval_note",
+			"label": "Anmerkung",
+			"fieldtype": "Small Text",
+			"read_only": 1,
+			"no_copy": 1,
+			"insert_after": "sd_approval_on",
+		},
+		{
 			"fieldname": "sd_time_section",
 			"label": "Zeiterfassung",
 			"fieldtype": "Section Break",
-			"insert_after": "description",
+			"insert_after": "sd_approval_note",
 			"depends_on": "eval:!doc.__islocal",
 		},
 		{"fieldname": "sd_time_html", "fieldtype": "HTML", "insert_after": "sd_time_section"},
@@ -79,7 +176,14 @@ CUSTOM_FIELDS = {
 			"fieldtype": "Check",
 			"default": "0",
 			"insert_after": "description",
-		}
+		},
+		{
+			"fieldname": "sd_needs_approval",
+			"label": "Braucht eine Freigabe, bevor gearbeitet wird",
+			"fieldtype": "Check",
+			"default": "0",
+			"insert_after": "sd_portal",
+		},
 	],
 	"Timesheet": [
 		{
@@ -131,11 +235,19 @@ def after_install():
 			doc = frappe.new_doc("Issue Type")
 			doc.name = name
 			doc.sd_portal = portal
+			doc.sd_needs_approval = int(name == "Change Request")
 			doc.insert(ignore_permissions=True, set_name=name)
 	# Der ERPNext-Status (Open/Closed) läuft im Hintergrund mit, bedient wird nur sd_status
 	make_property_setter("Issue", "status", "hidden", 1, "Check", validate_fields_for_doctype=False)
 	make_property_setter("Issue", "status", "in_list_view", 0, "Check", validate_fields_for_doctype=False)
+	make_property_setter(
+		"Issue", "status", "in_standard_filter", 0, "Check", validate_fields_for_doctype=False
+	)
+	# ERPNext liest die Support-Einstellungen bei jedem Ticket, gibt dem Support Team aber kein Recht darauf
+	add_permission("Support Settings", "Support Team")
 	adopt_existing_issues()
+	add_text_blocks()
+	add_products()
 
 	doc = frappe.get_doc("Servicedesk Settings")
 	for df in doc.meta.fields:
@@ -150,6 +262,22 @@ def adopt_existing_issues():
 	for closed, state in ((True, "Geschlossen"), (False, "Neu")):
 		done = issue.status.isin(["Resolved", "Closed"])
 		frappe.qb.update(issue).set(issue.sd_status, state).where(done if closed else done.negate()).run()
+	frappe.qb.update(issue).set(issue.sd_status, "Wartet auf Kunde").where(issue.status == "On Hold").run()
+
+
+TEXT_BLOCKS = {
+	"Rückfrage": "<p>Guten Tag {ansprechpartner},</p><p>damit wir weiterkommen, brauchen wir noch folgende Angaben:</p><p></p><p>Freundliche Grüße<br>{techniker}</p>",
+	"Fernwartung vereinbaren": "<p>Guten Tag {ansprechpartner},</p><p>wir möchten uns das per Fernwartung ansehen. Wann passt es Ihnen, und unter welcher Nummer erreichen wir Sie?</p><p>Freundliche Grüße<br>{techniker}</p>",
+	"Erledigt": "<p>Guten Tag {ansprechpartner},</p><p>das Problem ist behoben. Falls es noch einmal auftritt, antworten Sie einfach auf diese Nachricht.</p><p>Freundliche Grüße<br>{techniker}</p>",
+}
+
+
+def add_text_blocks():
+	for title, content in TEXT_BLOCKS.items():
+		if not frappe.db.exists("Servicedesk Text Block", title):
+			doc = frappe.new_doc("Servicedesk Text Block")
+			doc.update({"title": title, "content": content})
+			doc.insert(ignore_permissions=True)
 
 
 def after_migrate():
@@ -164,7 +292,8 @@ def make_custom_fields():
 
 
 def before_uninstall():
-	for prop in ("hidden", "in_list_view"):
+	frappe.db.delete("Custom DocPerm", {"parent": "Support Settings", "role": "Support Team"})
+	for prop in ("hidden", "in_list_view", "in_standard_filter"):
 		frappe.db.delete("Property Setter", {"doc_type": "Issue", "field_name": "status", "property": prop})
 	for dt, fields in CUSTOM_FIELDS.items():
 		for df in fields:

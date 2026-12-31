@@ -1,0 +1,192 @@
+{
+ "actions": [],
+ "autoname": "format:WV-{#####}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "customer",
+  "active",
+  "cb1",
+  "start_date",
+  "end_date",
+  "sb_quota",
+  "included_hours",
+  "period",
+  "carry_over",
+  "cb2",
+  "issue_types",
+  "warn_percent",
+  "show_in_portal",
+  "last_warning",
+  "sb_usage",
+  "usage",
+  "sb_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bezeichnung",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Aktiv"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Beginn",
+   "reqd": 1
+  },
+  {
+   "description": "Leer = unbefristet",
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ende"
+  },
+  {
+   "fieldname": "sb_quota",
+   "fieldtype": "Section Break",
+   "label": "Kontingent"
+  },
+  {
+   "fieldname": "included_hours",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Enthaltene Stunden",
+   "non_negative": 1,
+   "precision": "2",
+   "reqd": 1
+  },
+  {
+   "default": "Monat",
+   "fieldname": "period",
+   "fieldtype": "Select",
+   "label": "pro",
+   "options": "Monat\nQuartal\nJahr\nGesamte Laufzeit",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.period!='Gesamte Laufzeit'",
+   "description": "Übertragen wird höchstens das Kontingent eines Zeitraums.",
+   "fieldname": "carry_over",
+   "fieldtype": "Check",
+   "label": "Nicht verbrauchte Stunden in den nächsten Zeitraum mitnehmen"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leer lassen für alle Arten",
+   "fieldname": "issue_types",
+   "fieldtype": "Table MultiSelect",
+   "label": "Gilt nur für diese Ticketarten",
+   "options": "Servicedesk Report Issue Type"
+  },
+  {
+   "default": "80",
+   "fieldname": "warn_percent",
+   "fieldtype": "Int",
+   "label": "Hinweis ab Verbrauch (%)",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "show_in_portal",
+   "fieldtype": "Check",
+   "label": "Kunde sieht den Stand im Portal"
+  },
+  {
+   "fieldname": "last_warning",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Letzter Hinweis",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_usage",
+   "fieldtype": "Section Break",
+   "label": "Verbrauch"
+  },
+  {
+   "fieldname": "usage",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "sb_notes",
+   "fieldtype": "Section Break",
+   "label": "Notizen"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Interne Notizen"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Contract",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "search_fields": "title,customer",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

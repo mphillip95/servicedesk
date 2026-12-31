@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import add_days, flt, get_datetime, getdate
 from frappe.utils.html_utils import sanitize_html
 
+from servicedesk import contracts
 from servicedesk.events.issue import CLOSED
 
 
@@ -25,23 +26,50 @@ class ServicedeskCustomerReport(Document):
 		tickets = self.get_tickets(start, end)
 		entries = self.get_entries([t.name for t in tickets], start, end)
 
-		types, total = {}, frappe._dict(label="Gesamt", count=0, open=0, hours=0.0, billing_hours=0.0)
+		types, total = (
+			{},
+			frappe._dict(label="Gesamt", count=0, open=0, hours=0.0, contract_hours=0.0, billing_hours=0.0),
+		)
 		for ticket in tickets:
 			ticket.entries = entries.get(ticket.name, [])
 			ticket.hours = sum(flt(e.hours) for e in ticket.entries)
 			ticket.billing_hours = sum(flt(e.billing_hours) for e in ticket.entries)
+			ticket.contract_hours = sum(flt(e.contract_hours) for e in ticket.entries)
 			label = ticket.issue_type or "Ohne Art"
 			group = types.setdefault(
-				label, frappe._dict(label=label, count=0, open=0, hours=0.0, billing_hours=0.0)
+				label,
+				frappe._dict(label=label, count=0, open=0, hours=0.0, contract_hours=0.0, billing_hours=0.0),
 			)
 			for row in (group, total):
 				row.count += 1
 				row.open += ticket.sd_status != CLOSED
 				row.hours += ticket.hours
 				row.billing_hours += ticket.billing_hours
+				row.contract_hours += ticket.contract_hours
 		return frappe._dict(
-			tickets=tickets, types=sorted(types.values(), key=lambda t: (-t.count, t.label)), total=total
+			tickets=tickets,
+			types=sorted(types.values(), key=lambda t: (-t.count, t.label)),
+			total=total,
+			contracts=self.get_contracts(),
 		)
+
+	def get_contracts(self) -> list:
+		"""Kontingentstand je Vertragszeitraum, der in den Berichtszeitraum fällt."""
+		rows = []
+		for name in frappe.get_all(
+			"Servicedesk Contract", {"customer": self.customer}, pluck="name", order_by="start_date asc"
+		):
+			contract = frappe.get_cached_doc("Servicedesk Contract", name)
+			last = min(getdate(self.to_date), getdate(contract.end_date or self.to_date))
+			day = max(getdate(self.from_date), getdate(contract.start_date))
+			while day <= last:
+				state = contracts.status(contract, day)
+				if contract.active or state.used:
+					rows.append(state)
+				if not state.end:
+					break
+				day = getdate(add_days(state.end, 1))
+		return rows
 
 	def get_tickets(self, start, end) -> list:
 		filters = {"customer": self.customer}
@@ -49,6 +77,8 @@ class ServicedeskCustomerReport(Document):
 			filters["company"] = self.company
 		if self.issue_types:
 			filters["issue_type"] = ["in", [t.issue_type for t in self.issue_types]]
+		if not self.include_internal:
+			filters["sd_internal"] = 0
 		if self.only_open:
 			filters["sd_status"] = ["!=", CLOSED]
 		worked_on = frappe.get_all(
@@ -111,6 +141,7 @@ class ServicedeskCustomerReport(Document):
 				"to_time",
 				"hours",
 				"billing_hours",
+				"contract_hours",
 				"description",
 				"activity_type",
 			],

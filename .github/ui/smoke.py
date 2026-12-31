@@ -9,6 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 BASE = "http://127.0.0.1:8000"
 OUT = pathlib.Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
+PAGES = []
 PASSWORD = "Sd-Test-4711!"
 
 
@@ -18,6 +19,7 @@ def login(browser, user, password=PASSWORD, **kwargs):
 	assert response.ok, response.text()
 	page = context.new_page()
 	page.errors = []
+	PAGES.append(page)
 	page.on("pageerror", lambda e: page.errors.append(str(e)))
 	return page
 
@@ -68,10 +70,47 @@ def run(p):
 	dialog = tech.locator(".modal.show")
 	dialog.locator(".ql-editor").fill("Der Drucker läuft wieder.")
 	dialog.locator("[data-fieldname=send_email] input").uncheck()
+	shot(tech, "06b-antwort")
 	dialog.get_by_role("button", name="Senden").click()
 	expect(dialog).to_be_hidden(timeout=20000)
 
-	customer.reload()
+	change = tech.evaluate(
+		"""async (first) => (await frappe.db.insert({doctype: "Issue", subject: "Neue Firewall",
+		customer: (await frappe.db.get_value("Issue", first, "customer")).message.customer,
+		issue_type: "Change Request"})).name""",
+		name,
+	)
+	tech.goto(f"/app/issue/{change}")
+	expect(tech.get_by_text("braucht eine Freigabe").first).to_be_visible(timeout=60000)
+	expect(tech.get_by_text("Wartung Muster Bau").first).to_be_visible()
+	tech.get_by_role("button", name="Servicedesk", exact=True).click()
+	tech.get_by_role("link", name="Freigabe beim Kunden einholen").click()
+	dialog = tech.locator(".modal.show")
+	dialog.locator("[data-fieldname=text] textarea").fill(
+		"Austausch der Firewall, 480 Euro\nAusfall etwa 1 Stunde"
+	)
+	dialog.get_by_role("button", name="Senden").click()
+	expect(tech.get_by_text("Der Kunde wurde um Freigabe gebeten").first).to_be_visible(timeout=20000)
+	tech.keyboard.press("Escape")
+	shot(tech, "13-freigabe-ticket")
+	customer.goto(f"/servicedesk/ticket?name={change}")
+	expect(customer.get_by_text("Bitte um Ihre Freigabe").first).to_be_visible()
+	shot(customer, "14-freigabe-portal")
+	customer.get_by_role("button", name="Freigeben").click()
+	expect(customer.get_by_role("heading", name="Freigegeben")).to_be_visible(timeout=20000)
+	customer.goto("/servicedesk")
+	expect(customer.get_by_text("Stunden verbraucht")).to_be_visible()
+	shot(customer, "15-portal-liste")
+	customer.goto("/servicedesk/wissen")
+	customer.get_by_role("link", name="Drucker neu starten").click()
+	expect(customer.get_by_text("Netzstecker")).to_be_visible()
+	shot(customer, "16-portal-wissen")
+	tech.goto(f"/app/issue/{name}")
+	tech.get_by_role("button", name="Wissen", exact=True).click(timeout=60000)
+	expect(tech.locator(".sd-article").first).to_be_visible(timeout=20000)
+	shot(tech, "17-wissen")
+	customer.goto(f"/servicedesk/ticket?name={name}")
+
 	expect(customer.get_by_text("Der Drucker läuft wieder.")).to_be_visible()
 	expect(customer.get_by_text("Toni").first).to_be_visible()
 	shot(customer, "07-portal-ticket")
@@ -85,6 +124,10 @@ def run(p):
 	shot(admin, "09-arbeitsbereich")
 	admin.goto("/app/servicedesk-settings")
 	shot(admin, "10-einstellungen")
+	contract = admin.evaluate("async () => (await frappe.db.get_list('Servicedesk Contract'))[0].name")
+	admin.goto(f"/app/servicedesk-contract/{contract}")
+	expect(admin.get_by_text("Verbraucht").first).to_be_visible(timeout=30000)
+	shot(admin, "18-vertrag")
 	created = admin.evaluate(
 		"""async () => (await frappe.db.insert({doctype: "Servicedesk Customer Report",
 		customer: (await frappe.db.get_value("Customer", {customer_name: "Muster Bau GmbH"}, "name")).message.name,
@@ -116,4 +159,10 @@ def run(p):
 
 
 with sync_playwright() as p:
-	run(p)
+	try:
+		run(p)
+	except Exception:
+		for i, page in enumerate(PAGES):
+			page.screenshot(path=OUT / f"99-fehler-{i}.png")
+			print("Seite", i, page.url, page.errors)
+		raise

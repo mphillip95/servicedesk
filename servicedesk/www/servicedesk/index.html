@@ -6,8 +6,13 @@
 <div class="sdp">
 	<div class="sdp-head">
 		<h1>Meine Tickets</h1>
-		<a class="sdp-btn" href="/servicedesk/neu">Neues Ticket</a>
+		<div class="sdp-actions">{% if wissen %}<a class="sdp-btn quiet" href="/servicedesk/wissen">Hilfe und Anleitungen</a>{% endif %}<a class="sdp-btn" href="/servicedesk/neu">Neues Ticket</a></div>
 	</div>
+	{% for c in contracts %}
+	<div class="sdp-contract"><div><strong>{{ c.title | e }}</strong> <small>{{ frappe.utils.formatdate(c.start, "dd.MM.yyyy") }}{% if c.end %} bis {{ frappe.utils.formatdate(c.end, "dd.MM.yyyy") }}{% endif %}</small></div>
+	<progress max="{{ c.total or 1 }}" value="{{ [c.used, c.total] | min }}" aria-label="Verbrauchte Stunden"></progress>
+	<small>{{ "%.2f" | format(c.used) | replace(".", ",") }} von {{ "%.2f" | format(c.total) | replace(".", ",") }} Stunden verbraucht</small></div>
+	{% endfor %}
 	<form class="sdp-filter" method="get" action="/servicedesk">
 		<div class="sdp-tabs">
 			{% for key, label in [("offen", "Offen"), ("geschlossen", "Geschlossen"), ("alle", "Alle")] %}

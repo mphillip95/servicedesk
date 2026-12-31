@@ -12,13 +12,15 @@ STATUS = {"online": "Online", "offline": "Offline", "overdue": "Überfällig"}
 TIMEOUT = (10, 60)
 
 
-def fetch(path: str) -> list:
+def fetch(path: str, method: str = "GET", body: dict | None = None):
 	conf = frappe.get_cached_doc("Servicedesk Settings")
 	key = conf.get_password("rmm_api_key", raise_exception=False)
 	if not (conf.rmm_api_url and key):
 		frappe.throw(_("Bitte API-Adresse und API-Schlüssel hinterlegen."))
-	response = requests.get(
+	response = requests.request(
+		method,
 		f"{conf.rmm_api_url}{path}",
+		json=body,
 		headers={"X-API-KEY": key, "Accept": "application/json"},
 		timeout=TIMEOUT,
 		# requests würde den X-API-KEY bei einer Weiterleitung an fremde Server mitschicken
@@ -34,7 +36,7 @@ def fetch(path: str) -> list:
 		data = response.json()
 	except ValueError:
 		data = None
-	if not isinstance(data, list):
+	if not isinstance(data, list | dict):
 		frappe.throw(
 			_("Unerwartete Antwort. Bitte die API-Adresse eintragen (api.…), nicht die Weboberfläche.")
 		)
@@ -68,6 +70,8 @@ def set_result(text: str):
 
 def sync() -> str:
 	agents = fetch("/agents/")
+	if not isinstance(agents, list):
+		frappe.throw(_("Tactical RMM hat keine Geräteliste geliefert."))
 	customers = map_clients({cstr(a.get("client_name")) for a in agents if a.get("client_name")})
 	seen, created, failed = set(), 0, 0
 	for agent in agents:

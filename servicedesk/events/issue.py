@@ -1,17 +1,41 @@
+import re
+from email.utils import parseaddr
+
 import frappe
 from frappe import _
-from frappe.utils import escape_html, now_datetime, nowdate
+from frappe.utils import add_to_date, escape_html, now_datetime, nowdate
 
-from servicedesk.utils import DONE, mail_customer, notify, settings, support_users
+from servicedesk import approval
+from servicedesk.utils import (
+	DONE,
+	REPLY_MARKER,
+	is_staff,
+	mail_customer,
+	notify,
+	portal_users,
+	settings,
+	support_users,
+)
 
-NEW, ASSIGNED, WORKING, CLOSED = "Neu", "Zugewiesen", "In Bearbeitung", "Geschlossen"
+NEW, ASSIGNED, WORKING, WAITING, CLOSED = STATES = (
+	"Neu",
+	"Zugewiesen",
+	"In Bearbeitung",
+	"Wartet auf Kunde",
+	"Geschlossen",
+)
+# ERPNext-Status, der eine SLA anhält, wenn er dort unter "Pause SLA On" steht
+HOLD = "On Hold"
 
 
 def validate(doc, method=None):
 	apply_portal_values(doc)
+	find_customer(doc)
 	validate_responsible(doc)
 	validate_device(doc)
+	validate_parent(doc)
 	sync_status(doc)
+	approval.validate(doc)
 
 
 def apply_portal_values(doc):
@@ -25,6 +49,31 @@ def apply_portal_values(doc):
 		doc.customer_name = frappe.db.get_value("Customer", doc.customer, "customer_name")
 	if doc.flags.sd_portal_status:
 		doc.sd_status = doc.flags.sd_portal_status
+
+
+def find_customer(doc):
+	"""Tickets per E-Mail: ERPNext sucht nur in den Kontakten, wir auch bei den Portalzugängen."""
+	if doc.customer or not doc.raised_by:
+		return
+	customers = frappe.get_all(
+		"Portal User", {"user": doc.raised_by, "parenttype": "Customer"}, pluck="parent", limit=2
+	)
+	if len(customers) == 1:
+		doc.customer = customers[0]
+		doc.customer_name = frappe.db.get_value("Customer", doc.customer, "customer_name")
+
+
+def validate_parent(doc):
+	"""Eine Ebene genügt: viele Meldungen hängen an einem Hauptticket, z. B. einem Major Incident."""
+	if not doc.sd_parent or not doc.has_value_changed("sd_parent"):
+		return
+	if doc.sd_parent == doc.name:
+		frappe.throw(_("Ein Ticket kann nicht an sich selbst hängen."))
+	above = frappe.db.get_value("Issue", doc.sd_parent, "sd_parent")
+	if above:
+		frappe.throw(_("{0} hängt selbst an {1}. Bitte dieses Ticket wählen.").format(doc.sd_parent, above))
+	if not doc.is_new() and frappe.db.exists("Issue", {"sd_parent": doc.name}):
+		frappe.throw(_("An diesem Ticket hängen bereits andere, es kann nicht selbst untergeordnet werden."))
 
 
 def validate_responsible(doc):
@@ -58,16 +107,20 @@ def sync_status(doc):
 	if core_changed and not own_changed:
 		if doc.status in DONE:
 			doc.sd_status = CLOSED
-		elif doc.sd_status == CLOSED:
+		elif doc.status == HOLD:
+			doc.sd_status = WAITING
+		elif doc.sd_status == CLOSED or (doc.sd_status == WAITING and doc.status == "Open"):
 			doc.sd_status = open_state(doc.sd_responsible)
 	elif doc.sd_status == CLOSED:
 		if doc.status not in DONE:
 			doc.status = "Closed"
-	elif doc.status in DONE:
+	elif doc.sd_status == WAITING:
+		doc.status = HOLD
+	elif doc.status in (*DONE, HOLD):
 		if before:
 			doc.status = "Open"
 		else:
-			doc.sd_status = CLOSED
+			doc.sd_status = WAITING if doc.status == HOLD else CLOSED
 
 	if doc.sd_responsible and doc.sd_status == NEW:
 		doc.sd_status = ASSIGNED
@@ -86,15 +139,42 @@ def open_state(responsible) -> str:
 
 
 def after_insert(doc, method=None):
-	if not (doc.via_customer_portal or doc.email_account):
-		return
+	# Tickets per E-Mail meldet communication_updated, sobald die Nachricht selbst dazu gespeichert ist
+	if doc.via_customer_portal or doc.sd_source:
+		announce(doc)
+
+
+def announce(doc):
 	if not doc.sd_responsible:
-		notify(support_users(), f"Neues Ticket {doc.name}: {escape_html(doc.subject)}", doc.name)
-	if settings().mail_on_create:
+		who = f" von {escape_html(doc.customer_name or doc.raised_by)}" if not doc.sd_source else ""
+		notify(
+			support_users(),
+			f"Neues Ticket {doc.name}{who}: {escape_html(doc.subject)}",
+			doc.name,
+			preview(doc.description),
+		)
+	if settings().mail_on_create and not doc.sd_source and may_confirm(doc.raised_by):
 		mail_customer(
 			doc,
-			f"<p>Ihr Ticket <b>{escape_html(doc.name)}</b> ist bei uns eingegangen. Wir melden uns bei Ihnen.</p>",
+			f"<p>Ihr Ticket <b>{escape_html(doc.name)}</b> ist bei uns eingegangen. "
+			"Wir melden uns bei Ihnen. Ergänzungen schicken Sie einfach als Antwort auf diese E-Mail.</p>",
 		)
+
+
+def may_confirm(sender: str | None) -> bool:
+	"""Keine Bestätigung an Automaten und keine Endlosschleife zwischen zwei antwortenden Postfächern."""
+	local = (sender or "").split("@")[0].lower()
+	if re.match(r"(mailer-daemon|postmaster|bounces?|no[-_.]?reply|do[-_.]?not[-_.]?reply)", local):
+		return False
+	recent = {"raised_by": sender, "creation": [">", add_to_date(now_datetime(), hours=-1)]}
+	return frappe.db.count("Issue", recent) <= 5
+
+
+def preview(html: str | None) -> str:
+	text = frappe.utils.strip_html(html or "").strip()
+	return (
+		f"<blockquote>{escape_html(text[:600])}{' …' if len(text) > 600 else ''}</blockquote>" if text else ""
+	)
 
 
 def on_update(doc, method=None):
@@ -106,9 +186,16 @@ def on_update(doc, method=None):
 	if doc.sd_responsible and doc.sd_status != CLOSED:
 		ensure_assignment(doc.name, doc.sd_responsible, doc.subject)
 
-	if doc.sd_status == CLOSED and (not before or before.sd_status != CLOSED):
+	changed = not before or before.sd_status != doc.sd_status
+	if changed and doc.sd_status in (CLOSED, WAITING):
 		stop_timers(doc.name)
-		if before and settings().mail_on_close and not doc.flags.sd_portal_status:
+	# Hat der Kunde selbst umgestellt oder bekommt er ohnehin eine Antwort, wäre eine Statusmail doppelt
+	if not before or not changed or doc.flags.sd_portal_status or doc.flags.sd_no_mail:
+		return
+	if doc.sd_status in STATUS_MAILS and settings().mail_on_status:
+		mail_customer(doc, f"<p>{STATUS_MAILS[doc.sd_status].format(escape_html(doc.name))}</p>")
+	if doc.sd_status == CLOSED:
+		if settings().mail_on_close:
 			mail_customer(
 				doc,
 				f"<p>Ihr Ticket <b>{escape_html(doc.name)}</b> wurde geschlossen. "
@@ -116,8 +203,15 @@ def on_update(doc, method=None):
 			)
 
 
+STATUS_MAILS = {
+	WORKING: "Wir arbeiten jetzt an Ihrem Ticket <b>{0}</b>.",
+	WAITING: "Bei Ihrem Ticket <b>{0}</b> warten wir auf eine Rückmeldung von Ihnen. "
+	"Antworten Sie einfach auf diese E-Mail oder im Kundenportal.",
+}
+
+
 def stop_timers(issue: str):
-	"""Auf einem geschlossenen Ticket soll keine Uhr weiterlaufen."""
+	"""Auf einem geschlossenen oder wartenden Ticket soll keine Uhr weiterlaufen."""
 	from servicedesk.api.timer import finish
 
 	for name in frappe.get_all(
@@ -191,6 +285,37 @@ def todo_updated(doc, method=None):
 		frappe.db.set_value("Issue", doc.reference_name, values)
 
 
+def get_participants(issue) -> set[str]:
+	"""Alle Adressen, die beim Ticket für den Kunden sprechen."""
+	emails = {issue.raised_by} if not is_staff(issue.raised_by) else set()
+	if issue.contact:
+		emails |= set(frappe.get_all("Contact Email", {"parent": issue.contact}, pluck="email_id"))
+	emails |= set(portal_users(issue.customer))
+	return {e.strip().lower() for e in emails if e}
+
+
+def communication_before_insert(doc, method=None):
+	"""Hat das Mailprogramm den Bezug zur Vorgängermail verloren, zählt die Ticketnummer im Betreff.
+
+	Frappe hat in dem Fall gerade ein neues Ticket angelegt. Es wird wieder entfernt, die Antwort kommt an
+	das richtige. Nur wer am Ticket beteiligt ist, kann sich so anhängen.
+	"""
+	if not doc.flags.in_receive or doc.reference_doctype != "Issue" or not doc.reference_name:
+		return
+	match = re.search(r"\(#([^()#]+)\)\s*$", doc.subject or "")
+	target = match and match.group(1).strip()
+	if not target or target == doc.reference_name or not frappe.db.exists("Issue", target):
+		return
+	fresh = doc.reference_name
+	if frappe.db.exists("Communication", {"reference_doctype": "Issue", "reference_name": fresh}):
+		return
+	sender = (parseaddr(doc.sender or "")[1] or "").lower()
+	if sender not in get_participants(frappe.get_doc("Issue", target)) and not is_staff(sender):
+		return
+	doc.reference_name = target
+	frappe.delete_doc("Issue", fresh, force=True, ignore_permissions=True, delete_permanently=True)
+
+
 def communication_updated(doc, method=None):
 	"""Eine Kundenantwort öffnet das Ticket wieder und erreicht den Verantwortlichen.
 
@@ -206,12 +331,25 @@ def communication_updated(doc, method=None):
 	issue = frappe.db.get_value(
 		"Issue",
 		doc.reference_name,
-		["name", "subject", "status", "sd_status", "sd_responsible"],
+		["name", "subject", "status", "sd_status", "sd_responsible", "email_account"],
 		as_dict=True,
 	)
 	if not issue:
 		return
-	if issue.sd_status == CLOSED and issue.status not in DONE:
+
+	messages = frappe.db.count("Communication", {"reference_doctype": "Issue", "reference_name": issue.name})
+	if doc.flags.in_receive and issue.email_account and messages <= 1:
+		full = frappe.get_doc("Issue", issue.name)
+		full.description = full.description or doc.content
+		announce(full)
+		return
+
+	if is_staff(parseaddr(doc.sender or "")[1]):
+		# Mail eines Technikers ans Ticket: interne Notiz, kein Grund zum Wiederöffnen
+		if issue.sd_status in (CLOSED, WAITING):
+			status = "Closed" if issue.sd_status == CLOSED else HOLD
+			frappe.db.set_value("Issue", issue.name, "status", status, update_modified=False)
+	elif issue.sd_status in (CLOSED, WAITING) and issue.status == "Open":
 		frappe.db.set_value(
 			"Issue",
 			issue.name,
@@ -219,8 +357,17 @@ def communication_updated(doc, method=None):
 		)
 	if issue.sd_responsible:
 		ensure_assignment(issue.name, issue.sd_responsible, issue.subject)
-		notify(
-			[issue.sd_responsible],
-			f"Neue Nachricht zu {issue.name}: {escape_html(issue.subject)}",
-			issue.name,
-		)
+	sender = escape_html(doc.sender_full_name or doc.sender or "")
+	notify(
+		[issue.sd_responsible] if issue.sd_responsible else support_users(),
+		f"Neue Nachricht von {sender} zu {issue.name}: {escape_html(issue.subject)}",
+		issue.name,
+		preview(cut_quote(doc.content)),
+	)
+
+
+def cut_quote(html: str | None) -> str:
+	"""Schneidet das Zitat unserer eigenen Mail aus einer E-Mail-Antwort."""
+	html = html or ""
+	position = html.find(REPLY_MARKER)
+	return html[:position] if position > 0 else html

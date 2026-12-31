@@ -9,9 +9,23 @@
 	<h1>{{ ticket.subject | e }}</h1>
 	<p class="sdp-meta">{{ ticket.name | e }}{% if ticket.type %} · {{ ticket.type | e }}{% endif %}{% if ticket.priority %} · Priorität {{ _(ticket.priority) | e }}{% endif %}{% if ticket.device %} · Gerät {{ ticket.device | e }}{% endif %} · gemeldet am {{ frappe.utils.format_datetime(ticket.created, "dd.MM.yyyy HH:mm") }}</p>
 	<ol class="sdp-steps" aria-label="Bearbeitungsstatus">
-		{% for s in steps %}<li {% if loop.index0 < step %}class="done"{% elif loop.index0 == step %}class="now" aria-current="step"{% endif %}>{{ s }}</li>{% endfor %}
+		{% for s in steps %}<li {% if loop.index0 < step %}class="done"{% elif loop.index0 == step %}class="now" aria-current="step"{% endif %}>{{ "Wartet auf Sie" if waiting and loop.index0 == step else s }}</li>{% endfor %}
 	</ol>
 	<p class="sdp-owner">{% if ticket.responsible %}Ihr Ansprechpartner: <strong>{{ ticket.responsible | e }}</strong>{% else %}Das Ticket ist noch niemandem zugewiesen.{% endif %}</p>
+	{% if waiting and not (approval and approval.state == "Ausstehend") %}<p class="sdp-notice">Wir warten auf Ihre Rückmeldung. Schreiben Sie uns einfach unten eine Antwort.</p>{% endif %}
+	{% if approval %}
+	<section class="sdp-approval" aria-label="Freigabe">
+		<h2>{% if approval.state == "Ausstehend" %}Bitte um Ihre Freigabe{% else %}{{ approval.state | e }}{% endif %}</h2>
+		<p class="sdp-pre">{{ approval.text | e }}</p>
+		{% if approval.state == "Ausstehend" %}
+		<form id="sdp-approval" class="sdp-form">
+			<label>Anmerkung (beim Ablehnen bitte ausfüllen)<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+			<p class="sdp-error" role="alert" hidden></p>
+			<div class="sdp-actions"><button class="sdp-btn" type="submit" value="1">Freigeben</button><button class="sdp-btn quiet" type="submit" value="0">Ablehnen</button></div>
+		</form>
+		{% else %}<small>{{ approval.by | e }}, {{ frappe.utils.format_datetime(approval.on, "dd.MM.yyyy HH:mm") }}{% if approval.note %}: {{ approval.note | e }}{% endif %}</small>{% endif %}
+	</section>
+	{% endif %}
 	<div class="sdp-thread">
 		{% for m in thread %}
 		<article class="{{ 'mine' if m.from_customer else 'theirs' }}">

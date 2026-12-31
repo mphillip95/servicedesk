@@ -41,8 +41,13 @@ class ServicedeskTestCase(FrappeTestCase):
 				"billing_increment": 0,
 				"billable_by_default": 1,
 				"take_on_start": 1,
+				"email_account": None,
 				"mail_on_create": 0,
+				"mail_on_status": 0,
 				"mail_on_close": 0,
+				"mail_staff": 0,
+				"rmm_alerts": 0,
+				"vuln_enabled": 0,
 				"portal_devices": 1,
 				"rmm_enabled": 0,
 			}
@@ -51,7 +56,8 @@ class ServicedeskTestCase(FrappeTestCase):
 		conf.save()
 
 	def tearDown(self):
-		frappe.local.request = None
+		if hasattr(frappe.local, "request"):
+			del frappe.local.request
 		frappe.set_user("Administrator")
 
 	def ticket(self, user=ANNA, **kwargs):
@@ -86,12 +92,16 @@ class TestInstall(ServicedeskTestCase):
 
 	def test_status_options(self):
 		field = frappe.get_meta("Issue").get_field("sd_status")
-		self.assertEqual(field.options.split("\n"), ["Neu", "Zugewiesen", "In Bearbeitung", "Geschlossen"])
+		self.assertEqual(
+			field.options.split("\n"),
+			["Neu", "Zugewiesen", "In Bearbeitung", "Wartet auf Kunde", "Geschlossen"],
+		)
 		self.assertTrue(frappe.get_meta("Issue").get_field("status").hidden)
 
 	def test_default_settings(self):
 		conf = frappe.get_meta("Servicedesk Settings")
-		self.assertEqual(conf.get_field("mail_on_create").default, "0")
+		self.assertEqual(conf.get_field("mail_on_create").default, "1")
+		self.assertEqual(conf.get_field("vuln_enabled").default, "0")
 		self.assertEqual(conf.get_field("rmm_enabled").default, "0")
 
 
@@ -421,6 +431,8 @@ class TestPortal(ServicedeskTestCase):
 	def test_pages_render(self):
 		from frappe.website.serve import get_response
 
+		# Die Testumgebung baut keine Assets
+		frappe.local.assets_json = frappe._dict()
 		name = self.ticket(subject="Seite <b>rendern</b>")
 		frappe.set_user(ANNA)
 		for path, form, expected in (
@@ -476,6 +488,8 @@ class TestCustomerReport(ServicedeskTestCase):
 		change = self.ticket(issue_type="Change Request", subject="Änderung")
 		self.worked(incident, 1, ago=5, description="Kabel <b>neu</b>")
 		doc = self.report(from_date=add_to_date(nowdate(), days=-1), issue_types=[{"issue_type": "Incident"}])
+		set_request(method="GET", path="/printview")
+		frappe.local.assets_json = frappe._dict()
 		html = frappe.get_print(doc.doctype, doc.name, "Servicedesk Kundenauswertung")
 		self.assertIn(incident, html)
 		self.assertNotIn(change, html)
@@ -522,9 +536,9 @@ class TestTacticalRMM(ServicedeskTestCase):
 	def sync(self, agents, status=200):
 		response = MagicMock(status_code=status)
 		response.json.return_value = agents
-		with patch("servicedesk.integrations.tactical_rmm.requests.get", return_value=response) as get:
+		with patch("servicedesk.integrations.tactical_rmm.requests.request", return_value=response) as get:
 			result = tactical_rmm.sync()
-		self.assertEqual(get.call_args.args[0], "https://api.example.com/agents/")
+		self.assertEqual(get.call_args.args, ("GET", "https://api.example.com/agents/"))
 		self.assertEqual(get.call_args.kwargs["headers"]["X-API-KEY"], "test-key")
 		self.assertFalse(get.call_args.kwargs["allow_redirects"])
 		return result
@@ -561,7 +575,7 @@ class TestTacticalRMM(ServicedeskTestCase):
 	def sync_only(self, status, body):
 		response = MagicMock(status_code=status)
 		response.json.return_value = body
-		with patch("servicedesk.integrations.tactical_rmm.requests.get", return_value=response):
+		with patch("servicedesk.integrations.tactical_rmm.requests.request", return_value=response):
 			tactical_rmm.sync()
 
 	def test_http_is_refused(self):

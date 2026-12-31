@@ -17,6 +17,8 @@
   "cb2",
   "hours",
   "billing_hours",
+  "contract",
+  "contract_hours",
   "sb_work",
   "activity_type",
   "is_billable",
@@ -111,6 +113,23 @@
    "fieldname": "billing_hours",
    "fieldtype": "Float",
    "label": "Verrechenbare Stunden",
+   "precision": "4",
+   "read_only": 1
+  },
+  {
+   "fieldname": "contract",
+   "fieldtype": "Link",
+   "label": "Wartungsvertrag",
+   "no_copy": 1,
+   "options": "Servicedesk Contract",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "contract_hours",
+   "fieldtype": "Float",
+   "label": "Davon im Vertrag enthalten",
+   "no_copy": 1,
    "precision": "4",
    "read_only": 1
   },

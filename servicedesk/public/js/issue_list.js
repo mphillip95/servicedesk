@@ -1,6 +1,6 @@
 (() => {
 	const base = frappe.listview_settings["Issue"] || {};
-	const colors = { Neu: "orange", Zugewiesen: "blue", "In Bearbeitung": "cyan", Geschlossen: "gray" };
+	const colors = { Neu: "orange", Zugewiesen: "blue", "In Bearbeitung": "cyan", "Wartet auf Kunde": "yellow", Geschlossen: "gray" };
 	frappe.listview_settings["Issue"] = {
 		...base,
 		add_fields: [...(base.add_fields || []), "sd_status", "sd_responsible"],

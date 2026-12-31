@@ -1,16 +1,17 @@
 """Kundenportal. Jeder Zugriff läuft über get_ticket(), das die Zugehörigkeit zum Kunden prüft."""
 
 import os
-from email.utils import getaddresses
+from email.utils import parseaddr
 
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint, strip_html
+from frappe.utils import cint, split_emails, strip_html
 from frappe.utils.html_utils import sanitize_html
 
-from servicedesk.events.issue import CLOSED
-from servicedesk.utils import settings, text_to_html
+from servicedesk import approval, contracts
+from servicedesk.events.issue import CLOSED, WAITING, cut_quote, get_participants, open_state, preview
+from servicedesk.utils import notify, settings, support_users, text_to_html
 
 ALLOWED_EXTENSIONS = {
 	*("png", "jpg", "jpeg", "gif", "webp", "heic", "pdf", "txt", "log", "csv", "zip", "eml", "msg"),
@@ -38,9 +39,13 @@ def get_customers(user: str | None = None) -> list[str]:
 
 def get_ticket(name: str):
 	user = require_login()
-	row = frappe.db.get_value("Issue", name, ["name", "customer", "raised_by"], as_dict=True)
+	row = frappe.db.get_value("Issue", name, ["name", "customer", "raised_by", "sd_internal"], as_dict=True)
 	# Fremde und nicht vorhandene Tickets liefern dieselbe Meldung, sonst ließen sich Nummern ausprobieren
-	if not row or not (row.raised_by == user or (row.customer and row.customer in get_customers(user))):
+	if (
+		not row
+		or row.sd_internal
+		or not (row.raised_by == user or (row.customer and row.customer in get_customers(user)))
+	):
 		frappe.throw(
 			_("Dieses Ticket gibt es nicht oder es gehört nicht zu Ihrem Zugang."), frappe.PermissionError
 		)
@@ -53,6 +58,7 @@ def list_tickets(state: str = "offen", search: str | None = None, start: int = 0
 	filters = [["sd_status", "=" if state == "geschlossen" else "!=", CLOSED]]
 	if state == "alle":
 		filters = []
+	filters.append(["sd_internal", "=", 0])
 	access = [["raised_by", "=", user]]
 	if customers:
 		access.append(["customer", "in", customers])
@@ -87,17 +93,6 @@ def list_tickets(state: str = "offen", search: str | None = None, start: int = 0
 	return {"tickets": rows[:PAGE], "more": len(rows) > PAGE}
 
 
-def get_participants(issue) -> set[str]:
-	emails = {issue.raised_by}
-	if issue.contact:
-		emails |= set(frappe.get_all("Contact Email", {"parent": issue.contact}, pluck="email_id"))
-	if issue.customer:
-		emails |= set(
-			frappe.get_all("Portal User", {"parent": issue.customer, "parenttype": "Customer"}, pluck="user")
-		)
-	return {e.strip().lower() for e in emails if e}
-
-
 def get_thread(issue) -> list[dict]:
 	"""Nachrichten zwischen Kunde und Support.
 
@@ -127,8 +122,9 @@ def get_thread(issue) -> list[dict]:
 		limit_page_length=0,
 	):
 		received = comm.sent_or_received == "Received"
-		field = comm.sender if received else f"{comm.recipients or ''},{comm.cc or ''}"
-		addresses = {a.lower() for _name, a in getaddresses([field or ""]) if a}
+		# Einzeln zerlegen: neuere Python-Versionen verwerfen sonst die ganze Liste, wenn sie mit Komma endet
+		fields = [comm.sender] if received else [comm.recipients, comm.cc]
+		addresses = {parseaddr(a)[1].lower() for f in fields if f for a in split_emails(f)}
 		if not addresses & participants:
 			continue
 		thread.append(
@@ -136,7 +132,9 @@ def get_thread(issue) -> list[dict]:
 				"name": comm.name,
 				"from_customer": received,
 				"author": comm.sender_full_name or comm.sender,
-				"content": sanitize_html(comm.content or "", always_sanitize=True),
+				"content": sanitize_html(
+					cut_quote(comm.content) if received else comm.content or "", always_sanitize=True
+				),
 				"creation": comm.creation,
 				"files": get_files("Communication", comm.name),
 			}
@@ -268,10 +266,9 @@ def reply(ticket: str, message: str) -> str:
 	comm.insert(ignore_permissions=True)
 
 	issue = frappe.get_doc("Issue", issue.name)
-	if issue.sd_status == CLOSED or issue.status != "Open":
-		from servicedesk.events.issue import open_state
-
-		save_status(issue, open_state(issue.sd_responsible) if issue.sd_status == CLOSED else issue.sd_status)
+	waiting = issue.sd_status in (CLOSED, WAITING)
+	if waiting or issue.status != "Open":
+		save_status(issue, open_state(issue.sd_responsible) if waiting else issue.sd_status)
 	return comm.name
 
 
@@ -281,6 +278,44 @@ def close(ticket: str) -> None:
 	if issue.sd_status != CLOSED:
 		save_status(issue, CLOSED)
 		issue.add_comment("Info", _("vom Kunden im Portal geschlossen"))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=30, seconds=3600, ip_based=False, user_based=True)
+def decide(ticket: str, approved: int | str, note: str | None = None) -> None:
+	"""Kunde gibt eine Änderung frei oder lehnt sie ab."""
+	issue = get_ticket(ticket)
+	if issue.sd_approval != approval.PENDING or not issue.sd_approval_requested:
+		frappe.throw(_("Hier ist gerade nichts freizugeben. Bitte laden Sie die Seite neu."))
+	approved = bool(cint(approved))
+	if not approved and not (note or "").strip():
+		frappe.throw(_("Bitte schreiben Sie kurz dazu, was nicht passt."))
+	approval.record(issue, approved, (note or "")[:1000])
+	save_status(issue, issue.sd_status)
+	issue.add_comment("Info", f"{approval.describe(issue)} (im Kundenportal)")
+	notify(
+		[issue.sd_responsible] if issue.sd_responsible else support_users(),
+		f"{issue.name} {'freigegeben' if approved else 'abgelehnt'}: {frappe.utils.escape_html(issue.subject)}",
+		issue.name,
+		preview(frappe.utils.escape_html(issue.sd_approval_note or "")),
+	)
+
+
+def get_contracts() -> list[dict]:
+	"""Stand der Stundenkontingente für die Startseite des Portals."""
+	today, result = frappe.utils.nowdate(), []
+	customers = get_customers()
+	if not customers:
+		return result
+	for name in frappe.get_all(
+		"Servicedesk Contract",
+		{"customer": ["in", customers], "active": 1, "show_in_portal": 1, "start_date": ["<=", today]},
+		pluck="name",
+	):
+		contract = frappe.get_cached_doc("Servicedesk Contract", name)
+		if not contract.end_date or frappe.utils.getdate(contract.end_date) >= frappe.utils.getdate(today):
+			result.append(contracts.status(contract, today))
+	return result
 
 
 def save_status(issue, status: str):

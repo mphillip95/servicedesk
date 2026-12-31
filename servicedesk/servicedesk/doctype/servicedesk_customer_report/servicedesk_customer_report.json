@@ -19,6 +19,7 @@
   "show_time_entries",
   "show_description",
   "show_resolution",
+  "include_internal",
   "sb_prev",
   "preview"
  ],
@@ -103,6 +104,12 @@
    "fieldname": "show_resolution",
    "fieldtype": "Check",
    "label": "Lösung anzeigen"
+  },
+  {
+   "default": "1",
+   "fieldname": "include_internal",
+   "fieldtype": "Check",
+   "label": "Im Portal verborgene Tickets aufnehmen"
   },
   {
    "fieldname": "sb_prev",

@@ -23,7 +23,16 @@ def get_context(context):
 		"responsible": frappe.utils.get_fullname(issue.sd_responsible) if issue.sd_responsible else None,
 		"device": issue.sd_device and frappe.db.get_value("Servicedesk Device", issue.sd_device, "hostname"),
 	}
+	# "Wartet auf Kunde" ist kein eigener Schritt, sondern eine Pause innerhalb der Bearbeitung
+	context.waiting = issue.sd_status == "Wartet auf Kunde"
+	context.approval = issue.sd_approval_requested and {
+		"state": issue.sd_approval,
+		"text": issue.sd_approval_text,
+		"by": issue.sd_approval_by,
+		"on": issue.sd_approval_on,
+		"note": issue.sd_approval_note,
+	}
 	context.steps = STEPS
-	context.step = STEPS.index(issue.sd_status) if issue.sd_status in STEPS else 0
+	context.step = STEPS.index(issue.sd_status) if issue.sd_status in STEPS else 2 if context.waiting else 0
 	context.thread = get_thread(issue)
 	context.files = get_customer_files(issue)

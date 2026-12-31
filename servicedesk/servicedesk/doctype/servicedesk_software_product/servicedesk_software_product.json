@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "autoname": "field:product",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "active",
+  "patterns",
+  "cb1",
+  "cpe"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Programm",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Prüfen"
+  },
+  {
+   "description": "Ein Muster pro Zeile, * steht für beliebigen Text, z. B. 7-Zip *",
+   "fieldname": "patterns",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Namen in der Softwareliste",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "z. B. 7-zip:7-zip. Suche auf nvd.nist.gov unter „CPE“.",
+   "fieldname": "cpe",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "NVD-Kennung (Hersteller:Produkt)",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Software Product",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

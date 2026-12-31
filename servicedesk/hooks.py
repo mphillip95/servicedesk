@@ -40,7 +40,10 @@ doc_events = {
 		"after_insert": "servicedesk.events.issue.todo_created",
 		"on_update": "servicedesk.events.issue.todo_updated",
 	},
-	"Communication": {"on_update": "servicedesk.events.issue.communication_updated"},
+	"Communication": {
+		"before_insert": "servicedesk.events.issue.communication_before_insert",
+		"on_update": "servicedesk.events.issue.communication_updated",
+	},
 	"Timesheet": {
 		"validate": "servicedesk.timesheet.validate_timesheet",
 		"on_update": "servicedesk.timesheet.pull_from_timesheet",
@@ -51,10 +54,20 @@ doc_events = {
 	},
 }
 
-ignore_links_on_delete = ["Ticket Time Entry"]
+ignore_links_on_delete = [
+	"Ticket Time Entry",
+	"Servicedesk RMM Alert",
+	"Servicedesk Device Software",
+	"Servicedesk Software Version",
+]
 
 scheduler_events = {
-	"cron": {"*/15 * * * *": ["servicedesk.integrations.tactical_rmm.scheduled_sync"]},
+	"cron": {
+		"*/15 * * * *": ["servicedesk.integrations.tactical_rmm.scheduled_sync"],
+		"*/5 * * * *": ["servicedesk.integrations.rmm_alerts.scheduled"],
+		"20 1 * * *": ["servicedesk.integrations.vulnerabilities.scheduled"],
+		"0 5 * * *": ["servicedesk.recurring.create_due"],
+	},
 	"hourly": ["servicedesk.api.timer.warn_long_running"],
 }
 

@@ -6,6 +6,7 @@ frappe.ui.form.on("Customer", {
 			() => frappe.new_doc("Servicedesk Customer Report", { customer: frm.docname }),
 			"Servicedesk"
 		);
+		frm.add_custom_button("Wartungsvertrag anlegen", () => frappe.new_doc("Servicedesk Contract", { customer: frm.docname }), "Servicedesk");
 		if (!frappe.user.has_role("System Manager")) return;
 		frm.add_custom_button("Portalzugang anlegen", () => sd_portal_access(frm), "Servicedesk");
 	},

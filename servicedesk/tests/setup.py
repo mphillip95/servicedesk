@@ -100,4 +100,25 @@ def demo():
 	device = frappe.new_doc("Servicedesk Device")
 	device.update({"hostname": "PC-EMPFANG", "customer": customer, "operating_system": "Windows 11 Pro"})
 	device.insert(ignore_permissions=True)
+	contract = frappe.new_doc("Servicedesk Contract")
+	contract.update(
+		{
+			"title": "Wartung Muster Bau",
+			"customer": customer,
+			"start_date": f"{nowdate()[:4]}-01-01",
+			"included_hours": 5,
+			"period": "Monat",
+		}
+	)
+	contract.insert(ignore_permissions=True)
+	article = frappe.new_doc("Servicedesk Article")
+	article.update(
+		{
+			"title": "Drucker neu starten",
+			"tags": "Drucker",
+			"portal": 1,
+			"content": "## Schritte\n\n1. Drucker ausschalten\n2. Netzstecker ziehen, **30 Sekunden** warten\n3. Wieder einschalten",
+		}
+	)
+	article.insert(ignore_permissions=True)
 	frappe.db.commit()

@@ -53,3 +53,12 @@
 .sdp-actions{display:flex;gap:10px;flex-wrap:wrap}
 .sdp-error{background:#fbe4e1;color:#84190d;border-radius:6px;padding:10px 14px;margin:0}
 @media(max-width:560px){.sdp-row{grid-template-columns:1fr}.sdp-filter input[type=search]{max-width:none}.sdp-steps li{font-size:.78rem}.sdp-list a{flex-direction:column;gap:8px}.sdp-side{text-align:left}}
+.sdp-status[data-status="Wartet auf Kunde"]{background:#f6e27a;color:#4d3d00}
+.sdp-notice{background:#fdf3c4;color:#4d3d00;border-radius:6px;padding:12px 16px}
+.sdp-approval{border:2px solid var(--main);border-radius:8px;padding:18px 20px;margin:20px 0}
+.sdp-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sdp-contract{background:var(--tint);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.sdp-contract progress{display:block;width:100%;height:8px;margin:8px 0 4px;accent-color:var(--main)}
+.sdp-article h1,.sdp-article h2,.sdp-article h3{margin:1.4em 0 .5em}
+.sdp-article pre{background:var(--tint);padding:12px;border-radius:6px;overflow-x:auto}
+.sdp-article table{display:block;overflow-x:auto}

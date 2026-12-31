@@ -83,6 +83,17 @@
 		});
 	}
 
+	const approval = document.getElementById("sdp-approval");
+	if (approval) {
+		let choice = "1";
+		approval.querySelectorAll("[type=submit]").forEach((b) => b.addEventListener("click", () => (choice = b.value)));
+		bind(approval, async (form) => {
+			const ticket = form.closest("[data-ticket]").dataset.ticket;
+			await post("decide", { ticket, approved: Number(choice), note: form.elements.note.value });
+			window.location.reload();
+		});
+	}
+
 	const reply = document.getElementById("sdp-reply");
 	if (reply) {
 		const ticket = reply.closest("[data-ticket]").dataset.ticket;

@@ -112,6 +112,7 @@ def entries(issue: str) -> list[dict]:
 			"to_time",
 			"hours",
 			"billing_hours",
+			"contract_hours",
 			"is_billable",
 			"activity_type",
 			"description",

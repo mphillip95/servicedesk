@@ -41,16 +41,20 @@ def write_row(entry) -> str:
 	sheet = get_timesheet(entry)
 	old = next((r for r in sheet.time_logs if r.sd_time_entry == entry.name), None)
 	issue = frappe.db.get_value("Issue", entry.issue, ["subject", "project"], as_dict=True)
+	billable = cint(entry.is_billable and flt(entry.billing_hours) > 0)
+	contract = f" [im Vertrag: {flt(entry.contract_hours, 2)} Std.]" if flt(entry.contract_hours) else ""
 	row = {
 		"activity_type": entry.activity_type,
 		"from_time": entry.from_time,
 		"to_time": entry.to_time,
 		"hours": entry.hours,
-		"is_billable": entry.is_billable,
+		# Ganz vom Vertrag gedeckt heißt hier nicht verrechenbar, sonst setzt ERPNext die vollen Stunden ein
+		"is_billable": billable,
 		"billing_hours": entry.billing_hours,
 		"project": issue.project,
 		"description": f"{entry.issue} {issue.subject}"
-		+ (f": {entry.description}" if entry.description else ""),
+		+ (f": {entry.description}" if entry.description else "")
+		+ contract,
 		"sd_issue": entry.issue,
 		"sd_time_entry": entry.name,
 	}
@@ -58,7 +62,7 @@ def write_row(entry) -> str:
 		# Von Hand angepasste Sätze bleiben erhalten, solange die Tätigkeit dieselbe ist
 		if old.activity_type == entry.activity_type:
 			row["costing_rate"] = old.costing_rate
-			if entry.is_billable and old.is_billable:
+			if billable and old.is_billable:
 				row["billing_rate"] = old.billing_rate
 		# Neue Zeile statt Änderung: ERPNext verwirft sonst die gerundeten verrechenbaren Stunden
 		sheet.remove(old)
@@ -182,6 +186,12 @@ def pull_from_timesheet(doc, method=None):
 		if not row.sd_time_entry:
 			continue
 		linked.append(row.sd_time_entry)
+		entry = frappe.db.get_value(
+			"Ticket Time Entry", row.sd_time_entry, ["hours", "contract_hours"], as_dict=True
+		)
+		covered = flt(entry.contract_hours) if entry else 0
+		if entry and abs(flt(entry.hours) - flt(row.hours)) > 0.001:
+			covered = min(covered, flt(row.hours))
 		issues.add(row.sd_issue)
 		frappe.db.set_value(
 			"Ticket Time Entry",
@@ -192,7 +202,8 @@ def pull_from_timesheet(doc, method=None):
 				"to_time": get_datetime(row.to_time),
 				"hours": flt(row.hours),
 				"billing_hours": flt(row.billing_hours) if row.is_billable else 0,
-				"is_billable": cint(row.is_billable),
+				"is_billable": cint(row.is_billable or covered > 0),
+				"contract_hours": covered,
 				"activity_type": row.activity_type,
 				"sync_error": None,
 			},
