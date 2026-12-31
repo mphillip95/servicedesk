@@ -1,0 +1,39 @@
+name: Bench
+description: Frappe, ERPNext und Servicedesk auf einer frischen Testseite
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with: { python-version: "3.12" }
+    - uses: actions/setup-node@v6
+      with: { node-version: 20 }
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/pip
+          ~/.cache/uv
+          ~/.cache/yarn
+        key: bench-v15-${{ runner.os }}
+    - shell: bash
+      env:
+        ASSETS: ${{ env.ASSETS }}
+      run: |
+        set -euo pipefail
+        sudo apt-get update -qq && sudo apt-get install -y -qq mariadb-client libmariadb-dev pkg-config libcups2-dev &
+        if [ "${ASSETS:-0}" = "1" ]; then curl -sSLo /tmp/wk.deb https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-2/wkhtmltox_0.12.6.1-2.jammy_amd64.deb & fi
+        pip install -q frappe-bench &
+        wait
+        if [ -f /tmp/wk.deb ]; then sudo apt-get install -y -qq /tmp/wk.deb; fi
+        cd ~
+        mariadb -h 127.0.0.1 -uroot -proot -e "SET GLOBAL character_set_server='utf8mb4'; SET GLOBAL collation_server='utf8mb4_unicode_ci'; SET GLOBAL innodb_flush_log_at_trx_commit=0;"
+        bench init --skip-redis-config-generation --skip-assets --frappe-branch version-15 --python "$(which python)" frappe-bench
+        cd frappe-bench
+        for key in redis_cache redis_queue redis_socketio; do bench set-config -g $key redis://127.0.0.1:6379; done
+        bench get-app --skip-assets --branch version-15 erpnext
+        bench get-app --skip-assets servicedesk "$GITHUB_WORKSPACE"
+        bench setup requirements --dev
+        if [ "${ASSETS:-0}" = "1" ]; then bench build; fi
+        bench new-site test_site --db-host 127.0.0.1 --db-root-password root --admin-password admin --mariadb-user-host-login-scope='%' --install-app erpnext
+        bench --site test_site install-app servicedesk
+        bench --site test_site set-config allow_tests true
+        bench use test_site

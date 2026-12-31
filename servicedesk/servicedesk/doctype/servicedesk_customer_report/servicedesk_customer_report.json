@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "autoname": "format:AW-{customer}-{from_date}-{##}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "default_print_format": "Servicedesk Kundenauswertung",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "customer_name",
+  "company",
+  "cb1",
+  "from_date",
+  "to_date",
+  "sb_opt",
+  "issue_types",
+  "only_open",
+  "cb2",
+  "show_time_entries",
+  "show_description",
+  "show_resolution",
+  "sb_prev",
+  "preview"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Kundenname",
+   "read_only": 1
+  },
+  {
+   "description": "Leer lassen, um Tickets aller Unternehmen auszuwerten",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Unternehmen",
+   "options": "Company"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Von",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Bis",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_opt",
+   "fieldtype": "Section Break",
+   "label": "Inhalt"
+  },
+  {
+   "description": "Leer lassen für alle Arten",
+   "fieldname": "issue_types",
+   "fieldtype": "Table MultiSelect",
+   "label": "Nur diese Ticketarten",
+   "options": "Servicedesk Report Issue Type"
+  },
+  {
+   "default": "0",
+   "fieldname": "only_open",
+   "fieldtype": "Check",
+   "label": "Nur noch offene Tickets"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_time_entries",
+   "fieldtype": "Check",
+   "label": "Zeiteinträge einzeln anzeigen"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_description",
+   "fieldtype": "Check",
+   "label": "Ticketbeschreibung anzeigen"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_resolution",
+   "fieldtype": "Check",
+   "label": "Lösung anzeigen"
+  },
+  {
+   "fieldname": "sb_prev",
+   "fieldtype": "Section Break",
+   "label": "Vorschau"
+  },
+  {
+   "fieldname": "preview",
+   "fieldtype": "HTML"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Customer Report",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer_name"
+}

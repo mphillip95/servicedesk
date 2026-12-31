@@ -1,0 +1,61 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install -q ruff && ruff check . && ruff format --check .
+      - run: find servicedesk -name '*.js' -print0 | xargs -0 -n1 node --check
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services: &services
+      mariadb:
+        image: mariadb:10.11
+        env: { MARIADB_ROOT_PASSWORD: root }
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/bench
+      - name: Tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site run-tests --app servicedesk
+      - name: Migration und Deinstallation
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site migrate
+          bench --site test_site uninstall-app servicedesk --yes --no-backup
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { ASSETS: "1" }
+    services: *services
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/bench
+      - name: Browsertest
+        run: |
+          (pip install -q playwright && playwright install --with-deps chromium) &
+          cd ~/frappe-bench
+          bench --site test_site execute servicedesk.tests.setup.demo
+          wait
+          nohup bench serve --port 8000 > ~/serve.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8000/login && break; sleep 1; done
+          python "$GITHUB_WORKSPACE/.github/ui/smoke.py" ~/shots
+      - if: always()
+        run: tail -50 ~/serve.log || true
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: screenshots, path: ~/shots, if-no-files-found: ignore }

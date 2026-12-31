@@ -1,0 +1,269 @@
+{
+ "actions": [],
+ "autoname": "format:DEV-{#####}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "hostname",
+  "customer",
+  "device_type",
+  "description",
+  "cb1",
+  "status",
+  "active",
+  "last_seen",
+  "logged_in_user",
+  "sb_hw",
+  "operating_system",
+  "make_model",
+  "serial_number",
+  "cpu",
+  "disks",
+  "cb2",
+  "local_ips",
+  "public_ip",
+  "needs_reboot",
+  "patches_pending",
+  "maintenance_mode",
+  "checks_failing",
+  "sb_rmm",
+  "agent_id",
+  "agent_version",
+  "cb3",
+  "rmm_client",
+  "rmm_site",
+  "last_sync",
+  "sb_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "hostname",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Gerätename",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer",
+   "search_index": 1
+  },
+  {
+   "default": "Arbeitsplatz",
+   "fieldname": "device_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Art",
+   "options": "Arbeitsplatz\nServer\nNetzwerk\nDrucker\nSonstiges"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Beschreibung"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "\nOnline\nOffline\nÜberfällig",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "description": "Wird abgewählt, wenn der Client im Tactical RMM entfernt wurde",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Aktiv"
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Zuletzt gesehen",
+   "read_only": 1
+  },
+  {
+   "fieldname": "logged_in_user",
+   "fieldtype": "Data",
+   "label": "Angemeldeter Benutzer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_hw",
+   "fieldtype": "Section Break",
+   "label": "System"
+  },
+  {
+   "fieldname": "operating_system",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Betriebssystem"
+  },
+  {
+   "fieldname": "make_model",
+   "fieldtype": "Data",
+   "label": "Hersteller / Modell"
+  },
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Seriennummer"
+  },
+  {
+   "fieldname": "cpu",
+   "fieldtype": "Small Text",
+   "label": "Prozessor"
+  },
+  {
+   "fieldname": "disks",
+   "fieldtype": "Small Text",
+   "label": "Datenträger"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "local_ips",
+   "fieldtype": "Small Text",
+   "label": "Lokale IPs"
+  },
+  {
+   "fieldname": "public_ip",
+   "fieldtype": "Data",
+   "label": "Öffentliche IP"
+  },
+  {
+   "fieldname": "needs_reboot",
+   "fieldtype": "Check",
+   "label": "Neustart nötig",
+   "read_only": 1
+  },
+  {
+   "fieldname": "patches_pending",
+   "fieldtype": "Check",
+   "label": "Updates ausstehend",
+   "read_only": 1
+  },
+  {
+   "fieldname": "maintenance_mode",
+   "fieldtype": "Check",
+   "label": "Wartungsmodus",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checks_failing",
+   "fieldtype": "Int",
+   "label": "Fehlgeschlagene Checks",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_rmm",
+   "fieldtype": "Section Break",
+   "label": "Tactical RMM"
+  },
+  {
+   "fieldname": "agent_id",
+   "fieldtype": "Data",
+   "label": "Agent-ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "agent_version",
+   "fieldtype": "Data",
+   "label": "Agent-Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rmm_client",
+   "fieldtype": "Data",
+   "label": "RMM-Kunde",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rmm_site",
+   "fieldtype": "Data",
+   "label": "RMM-Standort",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync",
+   "fieldtype": "Datetime",
+   "label": "Letzter Abgleich",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_notes",
+   "fieldtype": "Section Break",
+   "label": "Notizen"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Interne Notizen"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Service",
+   "link_doctype": "Issue",
+   "link_fieldname": "sd_device"
+  }
+ ],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Device",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "search_fields": "hostname,customer,serial_number",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "hostname"
+}

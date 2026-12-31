@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_time",
+  "create_timesheets",
+  "timesheet_period",
+  "default_activity_type",
+  "cb1",
+  "billable_by_default",
+  "billing_increment",
+  "take_on_start",
+  "warn_after_hours",
+  "tab_portal",
+  "mail_on_create",
+  "mail_on_close",
+  "cb2",
+  "portal_devices",
+  "tab_rmm",
+  "rmm_enabled",
+  "rmm_api_url",
+  "rmm_api_key",
+  "rmm_web_url",
+  "cb3",
+  "rmm_last_sync",
+  "rmm_last_result",
+  "sb_map",
+  "rmm_clients"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_time",
+   "fieldtype": "Tab Break",
+   "label": "Zeiterfassung"
+  },
+  {
+   "default": "1",
+   "fieldname": "create_timesheets",
+   "fieldtype": "Check",
+   "label": "Zeiten in ERPNext-Timesheets übertragen"
+  },
+  {
+   "default": "Monat",
+   "depends_on": "create_timesheets",
+   "fieldname": "timesheet_period",
+   "fieldtype": "Select",
+   "label": "Ein Timesheet je Mitarbeiter und Kunde pro",
+   "options": "Tag\nWoche\nMonat"
+  },
+  {
+   "description": "Bestimmt auch den Stundensatz. Ohne Tätigkeit lässt sich ein Timesheet nicht buchen.",
+   "fieldname": "default_activity_type",
+   "fieldtype": "Link",
+   "label": "Standard-Tätigkeit",
+   "options": "Activity Type"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "billable_by_default",
+   "fieldtype": "Check",
+   "label": "Zeiten standardmäßig verrechenbar"
+  },
+  {
+   "default": "0",
+   "description": "Verrechenbare Zeit wird je Eintrag auf diesen Takt aufgerundet, z. B. 15. 0 = minutengenau.",
+   "fieldname": "billing_increment",
+   "fieldtype": "Int",
+   "label": "Abrechnungstakt (Minuten)",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "take_on_start",
+   "fieldtype": "Check",
+   "label": "Beim Starten der Uhr Ticket ohne Verantwortlichen übernehmen"
+  },
+  {
+   "default": "8",
+   "fieldname": "warn_after_hours",
+   "fieldtype": "Int",
+   "label": "Erinnern, wenn die Uhr länger läuft als (Stunden)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "tab_portal",
+   "fieldtype": "Tab Break",
+   "label": "Kundenportal"
+  },
+  {
+   "default": "0",
+   "fieldname": "mail_on_create",
+   "fieldtype": "Check",
+   "label": "Kunden den Ticketeingang per E-Mail bestätigen"
+  },
+  {
+   "default": "0",
+   "fieldname": "mail_on_close",
+   "fieldtype": "Check",
+   "label": "Kunden per E-Mail informieren, wenn ein Ticket geschlossen wird"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "portal_devices",
+   "fieldtype": "Check",
+   "label": "Kunden dürfen beim Ticket ein Gerät auswählen"
+  },
+  {
+   "fieldname": "tab_rmm",
+   "fieldtype": "Tab Break",
+   "label": "Tactical RMM"
+  },
+  {
+   "default": "0",
+   "description": "Läuft alle 15 Minuten",
+   "fieldname": "rmm_enabled",
+   "fieldtype": "Check",
+   "label": "Synchronisierung aktiv"
+  },
+  {
+   "description": "z. B. https://api.example.com",
+   "fieldname": "rmm_api_url",
+   "fieldtype": "Data",
+   "label": "API-Adresse",
+   "mandatory_depends_on": "rmm_enabled"
+  },
+  {
+   "description": "In Tactical RMM: Settings → Global Settings → API Keys. Ein Benutzer mit reinen Leserechten genügt.",
+   "fieldname": "rmm_api_key",
+   "fieldtype": "Password",
+   "label": "API-Schlüssel",
+   "mandatory_depends_on": "rmm_enabled"
+  },
+  {
+   "description": "z. B. https://rmm.example.com, für die Schaltflächen am Gerät",
+   "fieldname": "rmm_web_url",
+   "fieldtype": "Data",
+   "label": "Web-Adresse"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rmm_last_sync",
+   "fieldtype": "Datetime",
+   "label": "Letzter Abgleich",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rmm_last_result",
+   "fieldtype": "Small Text",
+   "label": "Ergebnis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_map",
+   "fieldtype": "Section Break",
+   "label": "Zuordnung der Kunden"
+  },
+  {
+   "description": "Neue RMM-Kunden erscheinen hier nach dem Abgleich automatisch. Bei gleichem Namen wird der ERPNext-Kunde vorgeschlagen.",
+   "fieldname": "rmm_clients",
+   "fieldtype": "Table",
+   "options": "Servicedesk RMM Client"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

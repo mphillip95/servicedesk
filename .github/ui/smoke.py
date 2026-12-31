@@ -1,0 +1,119 @@
+"""Durchläuft den ganzen Weg im echten Browser: Kunde meldet, Techniker bearbeitet, Kunde sieht das Ergebnis."""
+
+import pathlib
+import re
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = "http://127.0.0.1:8000"
+OUT = pathlib.Path(sys.argv[1])
+OUT.mkdir(parents=True, exist_ok=True)
+PASSWORD = "Sd-Test-4711!"
+
+
+def login(browser, user, password=PASSWORD, **kwargs):
+	context = browser.new_context(base_url=BASE, locale="de-AT", **kwargs)
+	response = context.request.post("/api/method/login", form={"usr": user, "pwd": password})
+	assert response.ok, response.text()
+	page = context.new_page()
+	page.errors = []
+	page.on("pageerror", lambda e: page.errors.append(str(e)))
+	return page
+
+
+def shot(page, name):
+	page.wait_for_timeout(600)
+	page.screenshot(path=OUT / f"{name}.png", full_page=True)
+
+
+def run(p):
+	browser = p.chromium.launch()
+	customer = login(browser, "kunde@example.com", viewport={"width": 1100, "height": 800})
+	customer.goto("/servicedesk")
+	shot(customer, "01-portal-leer")
+	customer.goto("/servicedesk/neu")
+	customer.get_by_label("Betreff").fill("Drucker am Empfang druckt nicht")
+	customer.get_by_label("Beschreibung").fill("Seit heute früh blinkt die rote Lampe.\nBitte um Hilfe.")
+	customer.get_by_label("Betroffenes Gerät").select_option(index=1)
+	customer.locator("input[name=files]").set_input_files(
+		{"name": "fehler.txt", "mimeType": "text/plain", "buffer": b"Fehler 0x4711"}
+	)
+	shot(customer, "02-portal-neu")
+	customer.get_by_role("button", name="Ticket absenden").click()
+	customer.wait_for_url(re.compile(r"/servicedesk/ticket\?name="))
+	name = customer.locator("[data-ticket]").get_attribute("data-ticket")
+	expect(customer.get_by_role("link", name="fehler.txt")).to_be_visible()
+
+	tech = login(browser, "tech@example.com", viewport={"width": 1400, "height": 1000})
+	tech.goto("/app/issue")
+	expect(tech.get_by_text("Drucker am Empfang").first).to_be_visible(timeout=60000)
+	shot(tech, "03-ticketliste")
+	tech.goto(f"/app/issue/{name}")
+	tech.get_by_role("button", name="Jetzt bearbeiten").click(timeout=60000)
+	expect(tech.locator(".sd-timer-bar")).to_be_visible()
+	expect(tech.locator(".indicator-pill", has_text="In Bearbeitung").first).to_be_visible()
+	tech.wait_for_timeout(2500)
+	shot(tech, "04-uhr-laeuft")
+	tech.locator(".sd-timer-bar").get_by_role("button", name="Stoppen").click()
+	dialog = tech.locator(".modal.show")
+	dialog.locator("[data-fieldname=description] textarea").fill("Papierstau behoben, Walze gereinigt")
+	shot(tech, "05-uhr-gestoppt")
+	dialog.get_by_role("button", name="Speichern").click()
+	expect(tech.locator(".sd-times")).to_contain_text("Papierstau behoben", timeout=20000)
+	expect(tech.locator(".sd-times")).to_contain_text("TS-")
+	shot(tech, "06-zeiten-am-ticket")
+
+	tech.get_by_role("button", name="Antwort an Kunden").click()
+	dialog = tech.locator(".modal.show")
+	dialog.locator(".ql-editor").fill("Der Drucker läuft wieder.")
+	dialog.locator("[data-fieldname=send_email] input").uncheck()
+	dialog.get_by_role("button", name="Senden").click()
+	expect(dialog).to_be_hidden(timeout=20000)
+
+	customer.reload()
+	expect(customer.get_by_text("Der Drucker läuft wieder.")).to_be_visible()
+	expect(customer.get_by_text("Toni").first).to_be_visible()
+	shot(customer, "07-portal-ticket")
+	customer.set_viewport_size({"width": 390, "height": 800})
+	shot(customer, "08-portal-handy")
+	width = customer.evaluate("document.documentElement.scrollWidth")
+	assert width <= 390, f"Portal ist am Handy {width}px breit"
+
+	admin = login(browser, "Administrator", "admin", viewport={"width": 1400, "height": 1000})
+	admin.goto("/app/servicedesk")
+	shot(admin, "09-arbeitsbereich")
+	admin.goto("/app/servicedesk-settings")
+	shot(admin, "10-einstellungen")
+	created = admin.evaluate(
+		"""async () => (await frappe.db.insert({doctype: "Servicedesk Customer Report",
+		customer: (await frappe.db.get_value("Customer", {customer_name: "Muster Bau GmbH"}, "name")).message.name,
+		from_date: frappe.datetime.month_start(), to_date: frappe.datetime.month_end()})).name"""
+	)
+	admin.goto(f"/app/servicedesk-customer-report/{created}")
+	expect(admin.locator(".sd-preview")).to_contain_text("Papierstau behoben", timeout=30000)
+	shot(admin, "11-auswertung")
+	for generator in ("",):
+		pdf = admin.context.request.get(
+			"/api/method/frappe.utils.print_format.download_pdf",
+			params={
+				"doctype": "Servicedesk Customer Report",
+				"name": created,
+				"format": "Servicedesk Kundenauswertung",
+				**({"pdf_generator": generator} if generator else {}),
+			},
+		)
+		if pdf.ok and pdf.body()[:4] == b"%PDF":
+			(OUT / "12-servicebericht.pdf").write_bytes(pdf.body())
+			break
+		print("PDF", generator or "Standard", pdf.status, pdf.text()[:500])
+	else:
+		raise AssertionError("Kein PDF erzeugt")
+
+	errors = [e for page in (customer, tech, admin) for e in page.errors]
+	assert not errors, errors
+	print("Browsertest vollständig durchlaufen")
+
+
+with sync_playwright() as p:
+	run(p)

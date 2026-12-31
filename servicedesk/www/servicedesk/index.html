@@ -1,0 +1,43 @@
+{% extends "templates/web.html" %}
+{% block title %}Meine Tickets{% endblock %}
+{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block page_content %}
+<div class="sdp">
+	<div class="sdp-head">
+		<h1>Meine Tickets</h1>
+		<a class="sdp-btn" href="/servicedesk/neu">Neues Ticket</a>
+	</div>
+	<form class="sdp-filter" method="get" action="/servicedesk">
+		<div class="sdp-tabs">
+			{% for key, label in [("offen", "Offen"), ("geschlossen", "Geschlossen"), ("alle", "Alle")] %}
+			<a href="/servicedesk?status={{ key }}{% if search %}&q={{ search | urlencode }}{% endif %}" {% if state == key %}aria-current="page"{% endif %}>{{ label }}</a>
+			{% endfor %}
+		</div>
+		<input type="hidden" name="status" value="{{ state }}">
+		<input type="search" name="q" value="{{ search | e }}" placeholder="Nummer oder Betreff suchen" aria-label="Tickets durchsuchen">
+	</form>
+	{% if tickets %}
+	<ul class="sdp-list">
+		{% for t in tickets %}
+		<li><a href="/servicedesk/ticket?name={{ t.name | urlencode }}">
+			<span class="sdp-main"><strong>{{ t.subject | e }}</strong>
+			<small>{{ t.name | e }}{% if t.issue_type %} · {{ t.issue_type | e }}{% endif %} · {% if t.responsible_name %}Bearbeiter: {{ t.responsible_name | e }}{% else %}noch nicht zugewiesen{% endif %}</small></span>
+			<span class="sdp-side"><span class="sdp-status" data-status="{{ t.sd_status | e }}">{{ t.sd_status | e }}</span>
+			<small>{{ frappe.utils.format_datetime(t.modified, "dd.MM.yyyy HH:mm") }}</small></span>
+		</a></li>
+		{% endfor %}
+	</ul>
+	<div class="sdp-pages">
+		{% if start %}<a href="/servicedesk?status={{ state }}&q={{ search | urlencode }}&start={{ [start - page, 0] | max }}">Neuere</a>{% endif %}
+		{% if more %}<a href="/servicedesk?status={{ state }}&q={{ search | urlencode }}&start={{ start + page }}">Ältere</a>{% endif %}
+	</div>
+	{% else %}
+	<div class="sdp-empty">
+		{% if search %}<p>Keine Tickets zu „{{ search | e }}“ gefunden.</p>
+		{% elif state == "offen" %}<p>Sie haben keine offenen Tickets.</p><a href="/servicedesk/neu">Neues Ticket anlegen</a>
+		{% else %}<p>Hier ist noch nichts.</p>{% endif %}
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

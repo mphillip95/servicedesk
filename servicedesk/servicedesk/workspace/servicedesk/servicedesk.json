@@ -1,0 +1,198 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Servicedesk</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Offene Tickets\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Geräte\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Zeiteinträge\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheets\", \"col\": 3}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Tickets\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Einrichtung\", \"col\": 4}}]",
+ "creation": "2026-12-31 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "support",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Servicedesk",
+ "links": [
+  {
+   "doctype": "Workspace Link",
+   "type": "Card Break",
+   "label": "Tickets",
+   "link_count": 5,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Ticket",
+   "link_to": "Issue",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Zeiteintrag",
+   "link_to": "Ticket Time Entry",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Gerät",
+   "link_to": "Servicedesk Device",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Kundenauswertung",
+   "link_to": "Servicedesk Customer Report",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Timesheet",
+   "link_to": "Timesheet",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Card Break",
+   "label": "Einrichtung",
+   "link_count": 5,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Servicedesk-Einstellungen",
+   "link_to": "Servicedesk Settings",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Tickettyp",
+   "link_to": "Issue Type",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Priorität",
+   "link_to": "Issue Priority",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Service Level Agreement",
+   "link_to": "Service Level Agreement",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Support-Einstellungen",
+   "link_to": "Support Settings",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  }
+ ],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 20.0,
+ "shortcuts": [
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Offene Tickets",
+   "link_to": "Issue",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Issue\",\"status\",\"=\",\"Open\"]]",
+   "color": "Orange",
+   "format": "{}"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Geräte",
+   "link_to": "Servicedesk Device",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Servicedesk Device\",\"active\",\"=\",1]]",
+   "color": "Blue",
+   "format": "{}"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Zeiteinträge",
+   "link_to": "Ticket Time Entry",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[]",
+   "color": "Green",
+   "format": "{}"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Timesheets",
+   "link_to": "Timesheet",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Timesheet\",\"status\",\"=\",\"Draft\"]]",
+   "color": "Grey",
+   "format": "{}"
+  }
+ ],
+ "title": "Servicedesk"
+}
