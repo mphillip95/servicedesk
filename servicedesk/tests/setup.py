@@ -67,7 +67,7 @@ def make_employee(user: str) -> str:
 	employee = frappe.new_doc("Employee")
 	employee.update(
 		{
-			"first_name": user.split("@")[0],
+			"first_name": frappe.db.get_value("User", user, "first_name"),
 			"company": frappe.get_all("Company", pluck="name", limit=1)[0],
 			"user_id": user,
 			"gender": "Other",

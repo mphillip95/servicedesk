@@ -14,14 +14,15 @@ def run():
 	if not remind:
 		return
 	now = now_datetime()
-	waiting = {"sd_status": WAITING, "sd_internal": 0}
+	# Frappe zählt leere Datumsfelder bei "<=" mit, deshalb steht überall auch "is set"
+	waiting = [["sd_status", "=", WAITING], ["sd_internal", "=", 0], ["sd_waiting_since", "is", "set"]]
 	for name in frappe.get_all(
 		"Issue",
-		{
-			**waiting,
-			"sd_reminded_on": ["is", "not set"],
-			"sd_waiting_since": ["<=", add_to_date(now, days=-remind)],
-		},
+		[
+			*waiting,
+			["sd_reminded_on", "is", "not set"],
+			["sd_waiting_since", "<=", add_to_date(now, days=-remind)],
+		],
 		pluck="name",
 	):
 		guarded(name, send_reminder, close)
@@ -31,7 +32,12 @@ def run():
 	reminded_before = add_to_date(now, days=-max(1, close - remind))
 	for name in frappe.get_all(
 		"Issue",
-		{**waiting, "sd_reminded_on": ["<=", reminded_before], "sd_approval": ["!=", approval.PENDING]},
+		[
+			*waiting,
+			["sd_reminded_on", "is", "set"],
+			["sd_reminded_on", "<=", reminded_before],
+			["sd_approval", "!=", approval.PENDING],
+		],
 		pluck="name",
 	):
 		guarded(name, close_ticket)

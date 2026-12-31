@@ -346,7 +346,7 @@ class TestMail(ServicedeskTestCase):
 		raw = "\r\n".join([*headers, "", body])
 		frappe.set_user("Administrator")
 		account = frappe.get_doc("Email Account", "SD Support")
-		return InboundMail(raw, account, frappe.generate_hash(length=6), 1).process()
+		return InboundMail(raw.encode(), account, frappe.generate_hash(length=6), 1).process()
 
 	def test_new_ticket_by_mail(self):
 		comm = self.receive(ANNA, "Laptop startet nicht", "<p>Bleibt schwarz</p>")

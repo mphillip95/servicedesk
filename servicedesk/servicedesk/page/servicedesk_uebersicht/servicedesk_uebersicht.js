@@ -23,7 +23,11 @@ frappe.pages["servicedesk-uebersicht"].on_page_load = (wrapper) => {
 				${panel("Läuft in 60 Tagen ab", list(d.expiries, (e) => `${link("Servicedesk Expiry", e.name, e.title)}<small>${esc(e.kind)}, ${date(e.expires_on)}${e.customer ? `, ${esc(e.customer)}` : ""}</small>`, "Nichts."))}
 			</div>`);
 		box.find("[data-card]").on("click", (e) => {
-			frappe.route_options = d.cards[e.currentTarget.dataset.card].filters;
+			// Mehrere Bedingungen zum selben Feld erwartet die Liste als JSON-Texte
+			const filters = Object.entries(d.cards[e.currentTarget.dataset.card].filters);
+			frappe.route_options = Object.fromEntries(
+				filters.map(([field, v]) => [field, Array.isArray(v) && Array.isArray(v[0]) ? v.map((x) => JSON.stringify(x)) : v])
+			);
 			frappe.set_route("List", "Issue", "List");
 		});
 		new frappe.Chart(box.find(".sd-chart")[0], {

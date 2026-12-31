@@ -160,6 +160,9 @@ def after_insert(doc, method=None):
 	# Tickets per E-Mail meldet communication_updated, sobald die Nachricht selbst dazu gespeichert ist
 	if doc.via_customer_portal or doc.sd_source:
 		announce(doc)
+	elif doc.flags.ignore_mandatory:
+		# So legt der Mailempfang von Frappe Tickets an. Das Postfach selbst trägt ERPNext v15 nicht ein
+		frappe.flags.sd_mail_ticket = doc.name
 
 
 def announce(doc):
@@ -357,14 +360,14 @@ def communication_updated(doc, method=None):
 	issue = frappe.db.get_value(
 		"Issue",
 		doc.reference_name,
-		["name", "subject", "status", "sd_status", "sd_responsible", "email_account"],
+		["name", "subject", "status", "sd_status", "sd_responsible"],
 		as_dict=True,
 	)
 	if not issue:
 		return
 
-	messages = frappe.db.count("Communication", {"reference_doctype": "Issue", "reference_name": issue.name})
-	if doc.flags.in_receive and issue.email_account and messages <= 1:
+	if doc.flags.in_receive and frappe.flags.sd_mail_ticket == issue.name:
+		frappe.flags.sd_mail_ticket = None
 		full = frappe.get_doc("Issue", issue.name)
 		full.description = full.description or doc.content
 		announce(full)

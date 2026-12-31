@@ -486,6 +486,11 @@ class TestOverview(ServicedeskTestCase):
 		frappe.set_user(TECH)
 		data = overview.load()
 		cards = {c["label"]: c["count"] for c in data["cards"]}
+		overdue = cards["Überfällig"]
+		self.assertLess(overdue, cards["Offen"], "Tickets ohne Frist sind nicht überfällig")
+		frappe.db.set_value("Issue", name, "sla_resolution_by", add_to_date(now_datetime(), hours=-1))
+		again = {c["label"]: c["count"] for c in overview.load()["cards"]}
+		self.assertEqual(again["Überfällig"], overdue + 1)
 		self.assertGreaterEqual(cards["Ohne Verantwortlichen"], 1)
 		self.assertAlmostEqual(data["weeks"][-1]["hours"] + data["weeks"][-2]["hours"], 0.5, 2)
 		self.assertIn(self.customer, [c["customer"] for c in data["customers"]])

@@ -14,7 +14,12 @@ WEEKS = 8
 def load() -> dict:
 	frappe.has_permission("Issue", "read", throw=True)
 	now, today = now_datetime(), getdate(nowdate())
-	overdue = {**OPEN, "sla_resolution_by": ["<", now], "agreement_status": ["!=", "Paused"]}
+	# Ohne "is set" zählt Frappe auch Tickets ohne Frist als überfällig
+	overdue = {
+		**OPEN,
+		"sla_resolution_by": [["is", "set"], ["<", str(now)]],
+		"agreement_status": ["!=", "Paused"],
+	}
 	return {
 		"cards": [
 			card("Offen", OPEN),
@@ -37,7 +42,7 @@ def load() -> dict:
 		),
 		"expiries": frappe.get_list(
 			"Servicedesk Expiry",
-			{"active": 1, "expires_on": ["<=", add_days(today, 60)]},
+			[["active", "=", 1], ["expires_on", "is", "set"], ["expires_on", "<=", add_days(today, 60)]],
 			["name", "title", "kind", "customer", "expires_on"],
 			order_by="expires_on asc",
 			limit_page_length=8,
@@ -46,11 +51,14 @@ def load() -> dict:
 
 
 def card(label: str, filters: dict) -> dict:
-	return {
-		"label": label,
-		"filters": filters,
-		"count": len(frappe.get_list("Issue", filters, limit_page_length=0)),
-	}
+	conditions = []
+	for field, value in filters.items():
+		if not isinstance(value, list):
+			value = ["=", value]
+		for operator, operand in value if isinstance(value[0], list) else [value]:
+			conditions.append([field, operator, operand])
+	count = len(frappe.get_list("Issue", conditions, limit_page_length=0))
+	return {"label": label, "filters": filters, "count": count}
 
 
 def get_clocks() -> list[dict]:
