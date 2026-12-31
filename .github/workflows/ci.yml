@@ -15,7 +15,7 @@ jobs:
       - run: pip install -q ruff && ruff check . && ruff format --check .
       - run: find servicedesk -name '*.js' -print0 | xargs -0 -n1 node --check
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     services: &services
       mariadb:
@@ -38,7 +38,7 @@ jobs:
           bench --site test_site migrate
           bench --site test_site uninstall-app servicedesk --yes --no-backup
   ui:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env: { ASSETS: "1" }
     services: *services
