@@ -1,6 +1,6 @@
 """Microsoft-365-Kalender über Microsoft Graph. Gelesen werden nur Zeiten, keine Betreffs fremder Termine."""
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -85,12 +85,12 @@ def call(method: str, path: str, **kwargs) -> dict:
 
 def to_utc(moment) -> str:
 	local = get_datetime(moment).replace(tzinfo=ZoneInfo(get_system_timezone()))
-	return local.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S")
+	return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def to_local(value: str):
 	"""Graph liefert UTC mit sieben Nachkommastellen und ohne Zeitzone."""
-	moment = datetime.fromisoformat(value.split(".")[0].rstrip("Z")).replace(tzinfo=UTC)
+	moment = datetime.fromisoformat(value.split(".")[0].rstrip("Z")).replace(tzinfo=timezone.utc)
 	return moment.astimezone(ZoneInfo(get_system_timezone())).replace(tzinfo=None)
 
 

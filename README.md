@@ -9,7 +9,7 @@ Die App baut auf dem ERPNext-Doctype **Issue** auf. SLAs, E-Mail-Eingang, Zuweis
 Das Repository ist privat. Der Server braucht deshalb Lesezugriff, zum Beispiel über einen Deploy Key und die SSH-Adresse `git@github.com:mphillip95/servicedesk.git`.
 
 ```bash
-bench get-app https://github.com/mphillip95/servicedesk
+bench get-app git@github.com:mphillip95/servicedesk.git
 bench --site DEINE-SEITE install-app servicedesk
 bench build --app servicedesk
 bench restart
