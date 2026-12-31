@@ -121,6 +121,8 @@ def run(p):
 
 	admin = login(browser, "Administrator", "admin", viewport={"width": 1400, "height": 1000})
 	admin.goto("/app/servicedesk")
+	expect(admin.get_by_text("Offene Tickets").first).to_be_visible(timeout=60000)
+	expect(admin.get_by_text("Service und Technik").first).to_be_visible()
 	shot(admin, "09-arbeitsbereich")
 	admin.goto("/app/servicedesk-settings")
 	shot(admin, "10-einstellungen")

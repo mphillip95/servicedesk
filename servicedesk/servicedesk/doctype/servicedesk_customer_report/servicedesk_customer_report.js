@@ -24,7 +24,7 @@ frappe.ui.form.on("Servicedesk Customer Report", {
 		}).addClass("btn-primary");
 		frm.add_custom_button(frm.doc.sent_on ? "Erneut senden" : "An Kunden senden", () =>
 			frappe.prompt(
-				[{ fieldname: "send_to", fieldtype: "Data", options: "Email", label: "Senden an", reqd: 1, default: frm.doc.send_to }],
+				[{ fieldname: "send_to", fieldtype: "Data", options: "Email", label: "Senden an", reqd: 1, default: frm.doc.send_to, description: frm.doc.include_internal ? "Achtung: Der Bericht enthält auch Tickets, die im Portal verborgen sind." : "" }],
 				async ({ send_to }) => {
 					await frm.set_value("send_to", send_to);
 					if (frm.is_dirty()) await frm.save();
