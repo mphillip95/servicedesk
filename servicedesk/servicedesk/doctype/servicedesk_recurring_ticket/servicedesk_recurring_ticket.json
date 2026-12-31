@@ -11,6 +11,7 @@
   "priority",
   "responsible",
   "device",
+  "checklist",
   "cb1",
   "active",
   "frequency",
@@ -62,6 +63,12 @@
    "fieldtype": "Link",
    "label": "Gerät",
    "options": "Servicedesk Device"
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Link",
+   "label": "Checkliste",
+   "options": "Servicedesk Checklist"
   },
   {
    "fieldname": "cb1",

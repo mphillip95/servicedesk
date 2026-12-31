@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "autoname": "format:VO-{#####}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "issue",
+  "subject",
+  "customer",
+  "technician",
+  "cb1",
+  "status",
+  "starts_on",
+  "ends_on",
+  "travel_minutes",
+  "sb_place",
+  "address",
+  "phone",
+  "cb2",
+  "note",
+  "booked_by",
+  "sb_material",
+  "materials",
+  "sb_sync",
+  "event_id",
+  "sync_error",
+  "time_entry"
+ ],
+ "fields": [
+  {
+   "fieldname": "issue",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ticket",
+   "options": "Issue",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "issue.subject",
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Betreff",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "issue.customer",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "technician",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Techniker",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Bestätigt",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Bestätigt\nErledigt\nAbgesagt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "starts_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Beginn",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ends_on",
+   "fieldtype": "Datetime",
+   "label": "Ende",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "travel_minutes",
+   "fieldtype": "Int",
+   "label": "Fahrtzeit gesamt (Minuten)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sb_place",
+   "fieldtype": "Section Break",
+   "label": "Vor Ort"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Adresse"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Telefon"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Der Kunde sieht diesen Text.",
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Hinweis"
+  },
+  {
+   "fieldname": "booked_by",
+   "fieldtype": "Data",
+   "label": "Vom Kunden gebucht",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_material",
+   "fieldtype": "Section Break",
+   "label": "Material"
+  },
+  {
+   "description": "Kommt in den nächsten Rechnungsentwurf des Kunden, sobald der Einsatz erledigt ist.",
+   "fieldname": "materials",
+   "fieldtype": "Table",
+   "options": "Servicedesk Material"
+  },
+  {
+   "depends_on": "eval:doc.event_id || doc.sync_error",
+   "fieldname": "sb_sync",
+   "fieldtype": "Section Break",
+   "label": "Kalender"
+  },
+  {
+   "fieldname": "event_id",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Kalendereintrag",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sync_error",
+   "fieldtype": "Small Text",
+   "label": "Hinweis zum Kalender",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "time_entry",
+   "fieldtype": "Link",
+   "label": "Zeiteintrag",
+   "no_copy": 1,
+   "options": "Ticket Time Entry",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Appointment",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "sort_field": "starts_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "subject",
+ "track_changes": 1
+}

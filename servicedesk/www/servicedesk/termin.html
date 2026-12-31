@@ -1,0 +1,30 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title | e }}{% endblock %}
+{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block page_content %}
+<div class="sdp sdp-narrow" data-ticket="{{ ticket.name | e }}">
+	<a class="sdp-back" href="/servicedesk/ticket?name={{ ticket.name | urlencode }}">Zurück zum Ticket</a>
+	<h1>Vor-Ort-Termin buchen</h1>
+	<p class="sdp-meta">{{ ticket.name | e }} · {{ ticket.subject | e }} · Dauer etwa {{ duration }} Minuten</p>
+	{% if not days %}
+	<div class="sdp-empty"><p>{% if error %}Unser Kalender ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.{% else %}Im Moment ist kein Termin frei. Schreiben Sie uns im Ticket, wann es Ihnen passt.{% endif %}</p></div>
+	{% else %}
+	<form id="sdp-booking" class="sdp-form">
+		<div class="sdp-days">
+			{% for d in days %}
+			<fieldset><legend>{{ weekdays[d.day.weekday()] }}, {{ frappe.utils.formatdate(d.day, "dd.MM.yyyy") }}</legend>
+				<div class="sdp-slots">{% for s in d.slots %}<label><input type="radio" name="start" value="{{ s }}" required><span>{{ s.strftime("%H:%M") }}</span></label>{% endfor %}</div>
+			</fieldset>
+			{% endfor %}
+		</div>
+		<label>Adresse<textarea name="address" rows="3" maxlength="500" required>{{ address | e }}</textarea></label>
+		<label>Telefon für Rückfragen<input name="phone" maxlength="100" value="{{ phone | e }}"></label>
+		<label>Hinweise (optional)<textarea name="note" rows="2" maxlength="1000" placeholder="Zum Beispiel Parkplatz, Stockwerk oder Ansprechpartner"></textarea></label>
+		<p class="sdp-error" role="alert" hidden></p>
+		<button class="sdp-btn" type="submit">Termin verbindlich buchen</button>
+	</form>
+	{% endif %}
+</div>
+{% endblock %}
+{% block script %}<script src="/assets/servicedesk/js/portal.js?v={{ asset_version }}"></script>{% endblock %}

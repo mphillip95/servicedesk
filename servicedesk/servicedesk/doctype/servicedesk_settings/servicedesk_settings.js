@@ -12,6 +12,20 @@ frappe.ui.form.on("Servicedesk Settings", {
 					: "Alles eingerichtet. Kundenantworten landen im Ticket.",
 			});
 		});
+		if (frm.doc.m365_enabled) {
+			frm.add_custom_button("Kalender testen", async () => {
+				await save();
+				const { message: r } = await frappe.call({ method: "servicedesk.appointments.test_calendar", type: "GET", freeze: true });
+				const esc = frappe.utils.escape_html;
+				frappe.msgprint({
+					title: "Microsoft-365-Kalender",
+					indicator: r.ok ? "green" : "red",
+					message: r.ok
+						? `Verbunden. ${r.busy} belegte Zeiten in den nächsten 7 Tagen.${r.slots.length ? `<br>Nächste buchbare Termine:<br>${r.slots.map(esc).join("<br>")}` : "<br>Nach den Buchungsregeln ist gerade nichts frei."}`
+						: esc(r.error),
+				});
+			});
+		}
 		if (frm.doc.vuln_unknown) {
 			frm.add_custom_button("Nicht geprüfte Software", () => {
 				const rows = JSON.parse(frm.doc.vuln_unknown);

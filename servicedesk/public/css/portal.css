@@ -62,3 +62,14 @@
 .sdp-article h1,.sdp-article h2,.sdp-article h3{margin:1.4em 0 .5em}
 .sdp-article pre{background:var(--tint);padding:12px;border-radius:6px;overflow-x:auto}
 .sdp-article table{display:block;overflow-x:auto}
+.sdp-days{display:grid;gap:16px;max-height:420px;overflow-y:auto;padding:4px}
+.sdp-days fieldset{border:0;margin:0;padding:0;min-width:0}
+.sdp-days legend{font-size:1rem;font-weight:600;margin:0 0 8px}
+.sdp-slots{display:flex;flex-wrap:wrap;gap:8px}
+.sdp .sdp-slots label{display:block;position:relative;cursor:pointer}
+.sdp .sdp-slots input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sdp-slots span{display:block;border:1px solid #9fb0b5;border-radius:6px;padding:8px 14px;font-variant-numeric:tabular-nums}
+.sdp-slots input:hover+span{background:var(--tint)}
+.sdp-slots input:checked+span{background:var(--main);border-color:var(--main);color:#fff}
+.sdp-slots input:focus-visible+span{outline:2px solid var(--main);outline-offset:2px}
+.sdp-visit{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tint);border-radius:8px;padding:14px 16px;margin:16px 0}

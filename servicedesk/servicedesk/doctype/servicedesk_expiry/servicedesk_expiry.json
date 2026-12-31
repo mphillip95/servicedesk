@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "autoname": "format:AB-{#####}",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "kind",
+  "customer",
+  "device",
+  "cb1",
+  "active",
+  "expires_on",
+  "lead_days",
+  "responsible",
+  "internal",
+  "sb_host",
+  "host",
+  "cb2",
+  "check_error",
+  "sb_more",
+  "notes",
+  "cb3",
+  "last_issue",
+  "ticketed_for"
+ ],
+ "fields": [
+  {
+   "description": "z. B. example.com oder Microsoft 365 Business",
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bezeichnung",
+   "reqd": 1
+  },
+  {
+   "default": "Lizenz",
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Art",
+   "options": "Domain\nZertifikat\nLizenz\nGarantie\nVertrag\nSonstiges",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Gerät",
+   "options": "Servicedesk Device"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Aktiv"
+  },
+  {
+   "fieldname": "expires_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Läuft ab am",
+   "mandatory_depends_on": "eval:!doc.host",
+   "search_index": 1
+  },
+  {
+   "default": "30",
+   "fieldname": "lead_days",
+   "fieldtype": "Int",
+   "label": "Ticket vorher anlegen (Tage)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "label": "Verantwortlich",
+   "options": "User"
+  },
+  {
+   "default": "1",
+   "fieldname": "internal",
+   "fieldtype": "Check",
+   "label": "Ticket im Kundenportal verbergen"
+  },
+  {
+   "depends_on": "eval:doc.kind=='Zertifikat'",
+   "fieldname": "sb_host",
+   "fieldtype": "Section Break",
+   "label": "Zertifikat automatisch prüfen"
+  },
+  {
+   "description": "z. B. www.example.com oder mail.example.com:993. Das Ablaufdatum wird täglich dort gelesen.",
+   "fieldname": "host",
+   "fieldtype": "Data",
+   "label": "Adresse"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "check_error",
+   "fieldtype": "Small Text",
+   "label": "Letzter Fehler",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_more",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Steht später im Ticket, z. B. wo verlängert wird. Keine Passwörter eintragen.",
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notizen"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_issue",
+   "fieldtype": "Link",
+   "label": "Letztes Ticket",
+   "no_copy": 1,
+   "options": "Issue",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ticketed_for",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Ticket angelegt für",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Expiry",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Team",
+   "write": 1
+  }
+ ],
+ "search_fields": "title,customer",
+ "sort_field": "expires_on",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

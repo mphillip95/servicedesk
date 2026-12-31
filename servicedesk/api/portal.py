@@ -9,8 +9,9 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, split_emails, strip_html
 from frappe.utils.html_utils import sanitize_html
 
-from servicedesk import approval, contracts
+from servicedesk import appointments, approval, contracts
 from servicedesk.events.issue import CLOSED, WAITING, cut_quote, get_participants, open_state, preview
+from servicedesk.integrations.m365 import CalendarError
 from servicedesk.utils import notify, settings, support_users, text_to_html
 
 ALLOWED_EXTENSIONS = {
@@ -246,6 +247,12 @@ def create_ticket(
 def reply(ticket: str, message: str) -> str:
 	"""Antwort des Kunden. Ein geschlossenes Ticket geht dadurch wieder auf."""
 	issue = get_ticket(ticket)
+	if issue.sd_merged_into:
+		frappe.throw(
+			_("Dieses Ticket wurde mit {0} zusammengeführt. Bitte antworten Sie dort.").format(
+				issue.sd_merged_into
+			)
+		)
 	if not message.strip():
 		frappe.throw(_("Die Nachricht ist leer."))
 	comm = frappe.new_doc("Communication")
@@ -316,6 +323,44 @@ def get_contracts() -> list[dict]:
 		if not contract.end_date or frappe.utils.getdate(contract.end_date) >= frappe.utils.getdate(today):
 			result.append(contracts.status(contract, today))
 	return result
+
+
+def get_slots(issue) -> dict:
+	"""Freie Termine nach Tagen. Ohne Verbindung zum Kalender gibt es keine Auswahl."""
+	if not appointments.booking_open(issue):
+		return {"open": False, "days": []}
+	try:
+		slots = appointments.get_slots()
+	except (CalendarError, frappe.DoesNotExistError):
+		frappe.log_error(title="Servicedesk: Kalender nicht erreichbar")
+		return {"open": True, "error": True, "days": []}
+	days = {}
+	for slot in slots:
+		days.setdefault(slot.date(), []).append(slot)
+	return {"open": True, "days": [{"day": day, "slots": times} for day, times in days.items()]}
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=3600, ip_based=False, user_based=True)
+def book_appointment(ticket: str, start: str, address: str, phone: str = "", note: str = "") -> str:
+	issue = get_ticket(ticket)
+	doc = appointments.book(issue, start, address, phone, note)
+	issue = frappe.get_doc("Issue", issue.name)
+	if issue.sd_status == WAITING:
+		save_status(issue, open_state(issue.sd_responsible))
+	return doc.name
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=3600, ip_based=False, user_based=True)
+def cancel_appointment(ticket: str) -> None:
+	doc = appointments.current(get_ticket(ticket).name)
+	if not doc:
+		frappe.throw(_("Zu diesem Ticket gibt es keinen Termin."))
+	if not appointments.can_cancel(doc):
+		frappe.throw(_("So kurzfristig können Sie nicht mehr online absagen. Bitte rufen Sie uns an."))
+	doc.status = appointments.CANCELLED
+	doc.save(ignore_permissions=True)
 
 
 def save_status(issue, status: str):

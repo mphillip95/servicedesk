@@ -21,9 +21,38 @@
   "mail_on_status",
   "mail_on_close",
   "cb_mail2",
+  "sb_follow",
+  "remind_days",
+  "cb_follow",
+  "close_days",
+  "sb_mail_staff",
   "mail_staff",
   "tab_portal",
   "portal_devices",
+  "tab_termine",
+  "m365_enabled",
+  "m365_user",
+  "m365_mailbox",
+  "cb_m365",
+  "m365_tenant",
+  "m365_client",
+  "m365_secret",
+  "sb_booking",
+  "booking_enabled",
+  "booking_released_only",
+  "booking_duration",
+  "booking_buffer",
+  "cb_booking",
+  "booking_notice",
+  "booking_days",
+  "booking_max",
+  "booking_holidays",
+  "booking_hours",
+  "tab_billing",
+  "billing_item",
+  "travel_note",
+  "cb_billing",
+  "report_send",
   "tab_rmm",
   "rmm_enabled",
   "rmm_api_url",
@@ -159,6 +188,36 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "sb_follow",
+   "fieldtype": "Section Break",
+   "label": "Wenn der Kunde nicht antwortet"
+  },
+  {
+   "default": "3",
+   "description": "Gilt für Tickets, die auf den Kunden warten. 0 = keine Erinnerung und kein automatisches Schließen.",
+   "fieldname": "remind_days",
+   "fieldtype": "Int",
+   "label": "Erinnern nach (Tagen)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_follow",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "description": "Nur nach einer verschickten Erinnerung. Offene Freigaben und verborgene Tickets bleiben offen. 0 = nie.",
+   "fieldname": "close_days",
+   "fieldtype": "Int",
+   "label": "Schließen nach (Tagen)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sb_mail_staff",
+   "fieldtype": "Section Break",
+   "label": "Techniker"
+  },
+  {
    "default": "1",
    "description": "Neues Ticket, Zuweisung, Kundenantwort, Freigabe. In ERPNext erscheint der Hinweis immer.",
    "fieldname": "mail_staff",
@@ -175,6 +234,171 @@
    "fieldname": "portal_devices",
    "fieldtype": "Check",
    "label": "Kunden dürfen beim Ticket ein Gerät auswählen"
+  },
+  {
+   "fieldname": "tab_termine",
+   "fieldtype": "Tab Break",
+   "label": "Termine"
+  },
+  {
+   "default": "0",
+   "fieldname": "m365_enabled",
+   "fieldtype": "Check",
+   "label": "Termine in den Microsoft-365-Kalender eintragen"
+  },
+  {
+   "depends_on": "m365_enabled",
+   "description": "Seine Termine werden mit dem Kalender abgeglichen, und bei ihm buchen die Kunden.",
+   "fieldname": "m365_user",
+   "fieldtype": "Link",
+   "label": "Techniker",
+   "mandatory_depends_on": "m365_enabled",
+   "options": "User"
+  },
+  {
+   "depends_on": "m365_enabled",
+   "fieldname": "m365_mailbox",
+   "fieldtype": "Data",
+   "label": "Kalender (E-Mail-Adresse)",
+   "mandatory_depends_on": "m365_enabled",
+   "options": "Email"
+  },
+  {
+   "fieldname": "cb_m365",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "m365_enabled",
+   "fieldname": "m365_tenant",
+   "fieldtype": "Data",
+   "label": "Verzeichnis-ID (Mandant)",
+   "mandatory_depends_on": "m365_enabled"
+  },
+  {
+   "depends_on": "m365_enabled",
+   "fieldname": "m365_client",
+   "fieldtype": "Data",
+   "label": "Anwendungs-ID (Client)",
+   "mandatory_depends_on": "m365_enabled"
+  },
+  {
+   "depends_on": "m365_enabled",
+   "description": "Läuft in Microsoft 365 nach spätestens 24 Monaten ab. Am besten unter „Ablaufendes“ eintragen.",
+   "fieldname": "m365_secret",
+   "fieldtype": "Password",
+   "label": "Geheimer Clientschlüssel",
+   "mandatory_depends_on": "m365_enabled"
+  },
+  {
+   "fieldname": "sb_booking",
+   "fieldtype": "Section Break",
+   "label": "Buchung durch Kunden"
+  },
+  {
+   "default": "0",
+   "depends_on": "m365_enabled",
+   "description": "Angeboten wird nur, was im Kalender frei ist.",
+   "fieldname": "booking_enabled",
+   "fieldtype": "Check",
+   "label": "Kunden dürfen Vor-Ort-Einsätze im Portal buchen"
+  },
+  {
+   "default": "0",
+   "depends_on": "booking_enabled",
+   "fieldname": "booking_released_only",
+   "fieldtype": "Check",
+   "label": "Nur bei Tickets, die ein Techniker dafür freigibt"
+  },
+  {
+   "default": "60",
+   "depends_on": "booking_enabled",
+   "fieldname": "booking_duration",
+   "fieldtype": "Int",
+   "label": "Dauer (Minuten)",
+   "non_negative": 1
+  },
+  {
+   "default": "30",
+   "depends_on": "booking_enabled",
+   "fieldname": "booking_buffer",
+   "fieldtype": "Int",
+   "label": "Fahrtzeit davor und danach (Minuten)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_booking",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "24",
+   "depends_on": "booking_enabled",
+   "description": "Bis zu dieser Frist können Kunden auch selbst absagen.",
+   "fieldname": "booking_notice",
+   "fieldtype": "Int",
+   "label": "Frühestens in (Stunden)",
+   "non_negative": 1
+  },
+  {
+   "default": "28",
+   "depends_on": "booking_enabled",
+   "fieldname": "booking_days",
+   "fieldtype": "Int",
+   "label": "Höchstens im Voraus (Tage)",
+   "non_negative": 1
+  },
+  {
+   "default": "3",
+   "depends_on": "booking_enabled",
+   "description": "0 = unbegrenzt",
+   "fieldname": "booking_max",
+   "fieldtype": "Int",
+   "label": "Höchstens Einsätze pro Tag",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "booking_enabled",
+   "fieldname": "booking_holidays",
+   "fieldtype": "Link",
+   "label": "Feiertagsliste",
+   "options": "Holiday List"
+  },
+  {
+   "depends_on": "booking_enabled",
+   "description": "Nur an diesen Wochentagen und in diesen Zeiten können Kunden buchen.",
+   "fieldname": "booking_hours",
+   "fieldtype": "Table",
+   "label": "Buchbare Zeiten",
+   "options": "Servicedesk Booking Hours"
+  },
+  {
+   "fieldname": "tab_billing",
+   "fieldtype": "Tab Break",
+   "label": "Abrechnung"
+  },
+  {
+   "description": "Erscheint im Rechnungsentwurf. Ohne Stundensatz an der Tätigkeit gilt der Preis dieses Artikels.",
+   "fieldname": "billing_item",
+   "fieldtype": "Link",
+   "label": "Artikel für Arbeitszeit",
+   "options": "Item"
+  },
+  {
+   "default": "1",
+   "fieldname": "travel_note",
+   "fieldtype": "Check",
+   "label": "Fahrtzeit bei Einsätzen als Arbeitszeit erfassen"
+  },
+  {
+   "fieldname": "cb_billing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Erst nach Freigabe",
+   "description": "Welche Kunden einen Bericht bekommen, steht am Kunden. Erstellt wird er am 1. für den Vormonat.",
+   "fieldname": "report_send",
+   "fieldtype": "Select",
+   "label": "Monatsberichte an Kunden",
+   "options": "Erst nach Freigabe\nSofort senden"
   },
   {
    "fieldname": "tab_rmm",

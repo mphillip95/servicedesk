@@ -12,6 +12,13 @@
 		{% for s in steps %}<li {% if loop.index0 < step %}class="done"{% elif loop.index0 == step %}class="now" aria-current="step"{% endif %}>{{ "Wartet auf Sie" if waiting and loop.index0 == step else s }}</li>{% endfor %}
 	</ol>
 	<p class="sdp-owner">{% if ticket.responsible %}Ihr Ansprechpartner: <strong>{{ ticket.responsible | e }}</strong>{% else %}Das Ticket ist noch niemandem zugewiesen.{% endif %}</p>
+	{% if merged_into %}<p class="sdp-notice">Dieses Ticket wurde mit <a href="/servicedesk/ticket?name={{ merged_into | urlencode }}">{{ merged_into | e }}</a> zusammengeführt. Dort geht es weiter.</p>{% endif %}
+	{% if visit %}
+	<div class="sdp-visit"><div><strong>Vor-Ort-Termin am {{ visit.when | e }}</strong><br><small>{{ (visit.address or "") | replace("\n", ", ") | e }}</small></div>
+	{% if visit.can_cancel %}<button class="sdp-btn quiet" type="button" id="sdp-cancel">Termin absagen</button>{% else %}<small>Zum Absagen rufen Sie uns bitte an.</small>{% endif %}</div>
+	{% elif can_book %}
+	<div class="sdp-visit"><span>Sollen wir vorbeikommen?</span><a class="sdp-btn quiet" href="/servicedesk/termin?name={{ ticket.name | urlencode }}">Vor-Ort-Termin buchen</a></div>
+	{% endif %}
 	{% if waiting and not (approval and approval.state == "Ausstehend") %}<p class="sdp-notice">Wir warten auf Ihre Rückmeldung. Schreiben Sie uns einfach unten eine Antwort.</p>{% endif %}
 	{% if approval %}
 	<section class="sdp-approval" aria-label="Freigabe">
@@ -36,13 +43,13 @@
 		{% endfor %}
 	</div>
 	{% if files %}<div class="sdp-files"><h2>Ihre Dateien zum Ticket</h2>{% for f in files %}{{ file_link(f) }}{% endfor %}</div>{% endif %}
-	<form id="sdp-reply" class="sdp-form">
+	{% if not merged_into %}<form id="sdp-reply" class="sdp-form">
 		<label>{% if ticket.status == "Geschlossen" %}Doch noch etwas offen? Ihre Antwort öffnet das Ticket wieder.{% else %}Antwort schreiben{% endif %}<textarea name="message" rows="5" required></textarea></label>
 		<label>Dateien (optional)<input type="file" name="files" multiple></label>
 		<p class="sdp-error" role="alert" hidden></p>
 		<div class="sdp-actions"><button class="sdp-btn" type="submit">Antwort senden</button>
 		{% if ticket.status != "Geschlossen" %}<button class="sdp-btn quiet" type="button" id="sdp-close">Ticket schließen</button>{% endif %}</div>
-	</form>
+	</form>{% endif %}
 </div>
 {% endblock %}
 {% block script %}<script src="/assets/servicedesk/js/portal.js?v={{ asset_version }}"></script>{% endblock %}

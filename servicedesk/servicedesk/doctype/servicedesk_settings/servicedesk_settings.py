@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import now_datetime
+from frappe.utils import cint, get_time, now_datetime
 from frappe.utils.scheduler import is_scheduler_disabled
 
 
@@ -20,6 +20,15 @@ class ServicedeskSettings(Document):
 						).format(self.meta.get_label(field))
 					)
 			self.set(field, value)
+		if self.booking_enabled and not self.m365_enabled:
+			frappe.throw(
+				_("Kunden können nur buchen, wenn der Kalender verbunden ist. Sonst gäbe es Doppelbuchungen.")
+			)
+		for row in self.booking_hours:
+			if get_time(row.from_time) >= get_time(row.to_time):
+				frappe.throw(_("Buchbare Zeiten, Zeile {0}: „Von“ muss vor „Bis“ liegen.").format(row.idx))
+		if self.close_days and self.close_days <= cint(self.remind_days):
+			frappe.throw(_("Geschlossen werden kann erst nach der Erinnerung."))
 		if self.rmm_alerts and not (self.get_doc_before_save() or frappe._dict()).get("rmm_alerts"):
 			# Sonst entstünde für jeden alten Alarm auf einen Schlag ein Ticket
 			self.rmm_alerts_since = now_datetime()

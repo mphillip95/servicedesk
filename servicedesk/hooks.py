@@ -59,14 +59,21 @@ ignore_links_on_delete = [
 	"Servicedesk RMM Alert",
 	"Servicedesk Device Software",
 	"Servicedesk Software Version",
+	"Servicedesk Expiry",
 ]
 
 scheduler_events = {
 	"cron": {
-		"*/15 * * * *": ["servicedesk.integrations.tactical_rmm.scheduled_sync"],
+		"*/15 * * * *": [
+			"servicedesk.integrations.tactical_rmm.scheduled_sync",
+			"servicedesk.appointments.scheduled_pull",
+		],
 		"*/5 * * * *": ["servicedesk.integrations.rmm_alerts.scheduled"],
 		"20 1 * * *": ["servicedesk.integrations.vulnerabilities.scheduled"],
 		"0 5 * * *": ["servicedesk.recurring.create_due"],
+		"30 5 * * *": ["servicedesk.expiry.run"],
+		"0 6 * * *": ["servicedesk.reports.run"],
+		"0 9 * * *": ["servicedesk.followup.run"],
 	},
 	"hourly": ["servicedesk.api.timer.warn_long_running"],
 }

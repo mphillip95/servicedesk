@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import add_days, add_months, getdate, nowdate
 
+from servicedesk import checklists
 from servicedesk.events.issue import CLOSED
 
 MONTHS = {"Monatlich": 1, "Quartalsweise": 3, "Halbjährlich": 6, "Jährlich": 12}
@@ -52,19 +53,24 @@ def run(doc, today):
 
 
 def create(doc) -> str:
-	issue = frappe.new_doc("Issue")
-	issue.update(
-		{
-			"subject": doc.subject,
-			"customer": doc.customer,
-			"issue_type": doc.issue_type,
-			"priority": doc.priority,
-			"description": doc.description,
-			"sd_responsible": doc.responsible,
-			"sd_device": doc.device,
-			"sd_internal": doc.internal,
-			"sd_source": "Wiederkehrend",
-		}
+	return make_ticket(
+		"Wiederkehrend",
+		subject=doc.subject,
+		customer=doc.customer,
+		issue_type=doc.issue_type,
+		priority=doc.priority,
+		description=doc.description,
+		sd_responsible=doc.responsible,
+		sd_device=doc.device,
+		sd_internal=doc.internal,
+		checklist=doc.checklist,
 	)
+
+
+def make_ticket(source: str, checklist: str | None = None, **values) -> str:
+	issue = frappe.new_doc("Issue")
+	issue.update({**values, "sd_source": source})
+	if checklist:
+		checklists.fill(issue, checklist)
 	issue.insert(ignore_permissions=True)
 	return issue.name

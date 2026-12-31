@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, escape_html, now_datetime, nowdate
 
-from servicedesk import approval
+from servicedesk import approval, checklists
 from servicedesk.utils import (
 	DONE,
 	REPLY_MARKER,
@@ -34,8 +34,10 @@ def validate(doc, method=None):
 	validate_responsible(doc)
 	validate_device(doc)
 	validate_parent(doc)
+	validate_merged(doc)
 	sync_status(doc)
 	approval.validate(doc)
+	checklists.validate(doc)
 
 
 def apply_portal_values(doc):
@@ -74,6 +76,17 @@ def validate_parent(doc):
 		frappe.throw(_("{0} hängt selbst an {1}. Bitte dieses Ticket wählen.").format(doc.sd_parent, above))
 	if not doc.is_new() and frappe.db.exists("Issue", {"sd_parent": doc.name}):
 		frappe.throw(_("An diesem Ticket hängen bereits andere, es kann nicht selbst untergeordnet werden."))
+
+
+def validate_merged(doc):
+	if not doc.sd_merged_into or doc.is_new() or doc.has_value_changed("sd_merged_into"):
+		return
+	if doc.sd_status != CLOSED or doc.status not in DONE:
+		frappe.throw(
+			_("Dieses Ticket wurde mit {0} zusammengeführt. Bitte dort weiterarbeiten.").format(
+				doc.sd_merged_into
+			)
+		)
 
 
 def validate_responsible(doc):
@@ -126,6 +139,11 @@ def sync_status(doc):
 		doc.sd_status = ASSIGNED
 	elif not doc.sd_responsible and doc.sd_status == ASSIGNED:
 		doc.sd_status = NEW
+
+	if doc.sd_status != WAITING:
+		doc.sd_waiting_since = doc.sd_reminded_on = None
+	elif not doc.sd_waiting_since or not before or before.sd_status != WAITING:
+		doc.sd_waiting_since, doc.sd_reminded_on = now_datetime(), None
 
 	# ERPNext v15 merkt sich das Datum nur mit SLA, die Auswertung braucht es immer
 	if doc.sd_status != CLOSED:
@@ -300,13 +318,21 @@ def communication_before_insert(doc, method=None):
 	Frappe hat in dem Fall gerade ein neues Ticket angelegt. Es wird wieder entfernt, die Antwort kommt an
 	das richtige. Nur wer am Ticket beteiligt ist, kann sich so anhängen.
 	"""
-	if not doc.flags.in_receive or doc.reference_doctype != "Issue" or not doc.reference_name:
+	from servicedesk.merge import target_of
+
+	if doc.reference_doctype != "Issue" or not doc.reference_name:
+		return
+	doc.reference_name = target_of(doc.reference_name)
+	if not doc.flags.in_receive:
 		return
 	match = re.search(r"\(#([^()#]+)\)\s*$", doc.subject or "")
 	target = match and match.group(1).strip()
 	if not target or target == doc.reference_name or not frappe.db.exists("Issue", target):
 		return
+	target = target_of(target)
 	fresh = doc.reference_name
+	if target == fresh:
+		return
 	if frappe.db.exists("Communication", {"reference_doctype": "Issue", "reference_name": fresh}):
 		return
 	sender = (parseaddr(doc.sender or "")[1] or "").lower()
@@ -353,7 +379,12 @@ def communication_updated(doc, method=None):
 		frappe.db.set_value(
 			"Issue",
 			issue.name,
-			{"sd_status": open_state(issue.sd_responsible), "sd_closed_on": None},
+			{
+				"sd_status": open_state(issue.sd_responsible),
+				"sd_closed_on": None,
+				"sd_waiting_since": None,
+				"sd_reminded_on": None,
+			},
 		)
 	if issue.sd_responsible:
 		ensure_assignment(issue.name, issue.sd_responsible, issue.subject)

@@ -1,5 +1,6 @@
 import frappe
 
+from servicedesk import appointments
 from servicedesk.api.portal import get_customer_files, get_thread, get_ticket
 from servicedesk.portal_page import prepare
 
@@ -32,6 +33,14 @@ def get_context(context):
 		"on": issue.sd_approval_on,
 		"note": issue.sd_approval_note,
 	}
+	visit = appointments.current(issue.name)
+	context.visit = visit and {
+		"when": appointments.label(visit.starts_on),
+		"address": visit.address,
+		"can_cancel": appointments.can_cancel(visit),
+	}
+	context.can_book = not visit and appointments.booking_open(issue)
+	context.merged_into = issue.sd_merged_into
 	context.steps = STEPS
 	context.step = STEPS.index(issue.sd_status) if issue.sd_status in STEPS else 2 if context.waiting else 0
 	context.thread = get_thread(issue)

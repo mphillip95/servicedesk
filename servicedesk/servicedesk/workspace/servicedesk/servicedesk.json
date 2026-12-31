@@ -16,7 +16,7 @@
    "doctype": "Workspace Link",
    "type": "Card Break",
    "label": "Tickets",
-   "link_count": 5,
+   "link_count": 8,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -24,8 +24,41 @@
   {
    "doctype": "Workspace Link",
    "type": "Link",
+   "label": "Übersicht",
+   "link_to": "servicedesk-uebersicht",
+   "link_type": "Page",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
    "label": "Ticket",
    "link_to": "Issue",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Vor-Ort-Einsatz",
+   "link_to": "Servicedesk Appointment",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Checkliste",
+   "link_to": "Servicedesk Checklist",
    "link_type": "DocType",
    "hidden": 0,
    "is_query_report": 0,
@@ -80,10 +113,21 @@
    "doctype": "Workspace Link",
    "type": "Card Break",
    "label": "Service und Technik",
-   "link_count": 6,
+   "link_count": 7,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Ablaufendes",
+   "link_to": "Servicedesk Expiry",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
   },
   {
    "doctype": "Workspace Link",

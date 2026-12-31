@@ -94,6 +94,28 @@
 		});
 	}
 
+	const booking = document.getElementById("sdp-booking");
+	if (booking) {
+		bind(booking, async (form) => {
+			const ticket = form.closest("[data-ticket]").dataset.ticket;
+			await post("book_appointment", { ...Object.fromEntries(new FormData(form)), ticket });
+			window.location.assign(`/servicedesk/ticket?name=${encodeURIComponent(ticket)}`);
+		});
+	}
+
+	const cancel = document.getElementById("sdp-cancel");
+	cancel?.addEventListener("click", async () => {
+		if (!confirm("Vor-Ort-Termin wirklich absagen?")) return;
+		cancel.disabled = true;
+		try {
+			await post("cancel_appointment", { ticket: cancel.closest("[data-ticket]").dataset.ticket });
+			window.location.reload();
+		} catch (e) {
+			alert(e.message);
+			cancel.disabled = false;
+		}
+	});
+
 	const reply = document.getElementById("sdp-reply");
 	if (reply) {
 		const ticket = reply.closest("[data-ticket]").dataset.ticket;

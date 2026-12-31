@@ -113,7 +113,13 @@ def mailbox():
 
 
 def send_mail(
-	recipient: str, subject: str, message: str, issue: str, communication=None, attachments=None, auto=True
+	recipient: str,
+	subject: str,
+	message: str,
+	issue: str | None,
+	communication=None,
+	attachments=None,
+	auto=True,
 ) -> str | None:
 	"""Verschickt eine Mail zum Ticket. Liefert bei Misserfolg den Grund, wirft aber nie.
 
@@ -139,7 +145,7 @@ def send_mail(
 			recipients=[recipient],
 			subject=subject,
 			message=message,
-			reference_doctype="Issue",
+			reference_doctype="Issue" if issue else None,
 			reference_name=issue,
 			communication=communication,
 			attachments=attachments or [],

@@ -55,6 +55,12 @@ def context(issue: str) -> dict:
 			order_by="creation asc",
 			limit_page_length=0,
 		),
+		"appointments": frappe.get_all(
+			"Servicedesk Appointment",
+			{"issue": issue, "status": "Bestätigt"},
+			["name", "starts_on", "ends_on", "technician"],
+			order_by="starts_on asc",
+		),
 		"contract": contracts.status(contract, frappe.utils.nowdate()) if contract else None,
 	}
 

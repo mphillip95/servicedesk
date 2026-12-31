@@ -1,11 +1,12 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, flt, get_datetime, getdate
+from frappe.utils import add_days, flt, formatdate, get_datetime, getdate, now_datetime
 from frappe.utils.html_utils import sanitize_html
 
 from servicedesk import contracts
 from servicedesk.events.issue import CLOSED
+from servicedesk.utils import send_mail
 
 
 class ServicedeskCustomerReport(Document):
@@ -18,6 +19,34 @@ class ServicedeskCustomerReport(Document):
 		self.check_permission("read")
 		template = frappe.db.get_value("Print Format", "Servicedesk Kundenauswertung", "html")
 		return frappe.render_template(template, {"doc": self})
+
+	@frappe.whitelist()
+	def send_to_customer(self) -> None:
+		self.check_permission("write")
+		self.deliver()
+
+	def deliver(self):
+		if not self.send_to:
+			frappe.throw(_("Bitte eine Empfängeradresse eintragen."))
+		pdf = frappe.attach_print(
+			self.doctype,
+			self.name,
+			file_name=f"Servicebericht {self.from_date} bis {self.to_date}",
+			print_format="Servicedesk Kundenauswertung",
+			lang="de",
+		)
+		span = f"{formatdate(self.from_date, 'dd.MM.yyyy')} bis {formatdate(self.to_date, 'dd.MM.yyyy')}"
+		error = send_mail(
+			self.send_to,
+			f"Servicebericht {span}",
+			f"<p>Guten Tag,</p><p>anbei erhalten Sie den Servicebericht für den Zeitraum {span}.</p>",
+			# Ohne Bezug zum Bericht wird eine Antwort des Kunden zu einem neuen Ticket und geht nicht unter
+			None,
+			attachments=[pdf],
+		)
+		if error:
+			frappe.throw(_("Der Bericht ging nicht hinaus: {0}").format(error))
+		self.db_set("sent_on", now_datetime())
 
 	def get_report(self) -> dict:
 		"""Alle Tickets, die im Zeitraum gemeldet wurden oder an denen im Zeitraum gearbeitet wurde."""

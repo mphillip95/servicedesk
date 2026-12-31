@@ -52,7 +52,7 @@ jobs:
           cd ~/frappe-bench
           bench --site test_site execute servicedesk.tests.setup.demo
           wait
-          nohup bench serve --port 8000 > ~/serve.log 2>&1 &
+          PYTHONPATH="$GITHUB_WORKSPACE/.github/ui" nohup bench serve --port 8000 > ~/serve.log 2>&1 &
           for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8000/login && break; sleep 1; done
           python "$GITHUB_WORKSPACE/.github/ui/smoke.py" ~/shots
       - if: always()

@@ -20,6 +20,11 @@
   "show_description",
   "show_resolution",
   "include_internal",
+  "sb_send",
+  "send_to",
+  "auto",
+  "cb_send",
+  "sent_on",
   "sb_prev",
   "preview"
  ],
@@ -110,6 +115,39 @@
    "fieldname": "include_internal",
    "fieldtype": "Check",
    "label": "Im Portal verborgene Tickets aufnehmen"
+  },
+  {
+   "depends_on": "eval:doc.send_to || doc.sent_on",
+   "fieldname": "sb_send",
+   "fieldtype": "Section Break",
+   "label": "Versand"
+  },
+  {
+   "fieldname": "send_to",
+   "fieldtype": "Data",
+   "label": "Senden an",
+   "options": "Email"
+  },
+  {
+   "default": "0",
+   "fieldname": "auto",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Automatisch erstellt",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_send",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Gesendet am",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "sb_prev",

@@ -21,6 +21,7 @@ frappe.ui.form.on("Issue", {
 		sd_render_buttons(frm);
 		sd_render_times(frm);
 		sd_load_context(frm);
+		sd_render_checklist(frm);
 	},
 });
 
@@ -49,6 +50,12 @@ async function sd_load_context(frm) {
 		const n = (v) => format_number(v, null, 2);
 		lines.push(`${esc(c.title)}: ${n(c.used)} von ${n(c.total)} Std. verbraucht, ${n(c.remaining)} Std. übrig.`);
 	}
+	for (const a of message.appointments) {
+		lines.push(`Vor-Ort-Einsatz: <a href="${frappe.utils.get_form_link("Servicedesk Appointment", a.name)}">${frappe.datetime.str_to_user(a.starts_on)}</a>`);
+	}
+	if (frm.doc.sd_merged_into) {
+		lines.push(`Zusammengeführt mit <a href="${frappe.utils.get_form_link("Issue", frm.doc.sd_merged_into)}">${esc(frm.doc.sd_merged_into)}</a>. Dort geht es weiter.`);
+	}
 	if (message.children.length) {
 		lines.push(
 			`Verknüpfte Tickets: ${message.children
@@ -71,9 +78,10 @@ function sd_render_buttons(frm) {
 	for (const label of ["Jetzt bearbeiten", "Uhr stoppen", "Übernehmen", "Antwort an Kunden", "Schließen", "Wieder öffnen", "Wissen"]) {
 		frm.remove_custom_button(label);
 	}
-	for (const label of ["Freigabe beim Kunden einholen", "Selbst freigeben", "Freigabe ablehnen", "Auf Kunden warten", "Als Wissensartikel speichern"]) {
+	for (const label of ["Freigabe beim Kunden einholen", "Selbst freigeben", "Freigabe ablehnen", "Auf Kunden warten", "Als Wissensartikel speichern", "Checkliste einfügen", "Vor-Ort-Einsatz planen", "Zusammenführen"]) {
 		frm.remove_custom_button(label, SD_GROUP);
 	}
+	if (frm.doc.sd_merged_into) return;
 	// Ungespeicherte Änderungen gingen beim Neuladen verloren, deshalb vorher speichern
 	const run = (action) => async () => {
 		if (frm.is_dirty()) await frm.save();
@@ -97,7 +105,7 @@ function sd_render_buttons(frm) {
 	if (closed) {
 		frm.add_custom_button("Wieder öffnen", run(() => set_status(frm.doc.sd_responsible ? "Zugewiesen" : "Neu")));
 	} else {
-		frm.add_custom_button("Schließen", () => {
+		const close = () => {
 			const open = (frm.sd?.children || []).filter((t) => t.sd_status !== "Geschlossen").length;
 			if (!open) return run(() => set_status("Geschlossen"))();
 			frappe.confirm(
@@ -105,6 +113,11 @@ function sd_render_buttons(frm) {
 				run(() => set_status("Geschlossen", 1)),
 				run(() => set_status("Geschlossen"))
 			);
+		};
+		frm.add_custom_button("Schließen", () => {
+			const steps = (frm.doc.sd_checklist || []).filter((r) => !r.done).length;
+			if (!steps) return close();
+			frappe.confirm(`Auf der Checkliste ${steps === 1 ? "ist ein Schritt" : `sind ${steps} Schritte`} offen. Trotzdem schließen?`, close);
 		});
 	}
 
@@ -116,11 +129,81 @@ function sd_render_buttons(frm) {
 			frm.add_custom_button("Selbst freigeben", () => sd_decide(frm, true), SD_GROUP);
 			frm.add_custom_button("Freigabe ablehnen", () => sd_decide(frm, false), SD_GROUP);
 		}
+		frm.add_custom_button("Checkliste einfügen", () => sd_add_checklist(frm), SD_GROUP);
+		frm.add_custom_button(
+			"Vor-Ort-Einsatz planen",
+			() => frappe.new_doc("Servicedesk Appointment", { issue: frm.docname, technician: frm.doc.sd_responsible || frappe.session.user }),
+			SD_GROUP
+		);
+		frm.add_custom_button("Zusammenführen", () => sd_merge(frm), SD_GROUP);
 		if (frm.doc.sd_status !== "Wartet auf Kunde") {
 			frm.add_custom_button("Auf Kunden warten", run(() => set_status("Wartet auf Kunde")), SD_GROUP);
 		}
 	}
 	frm.add_custom_button("Als Wissensartikel speichern", () => sd_create_article(frm), SD_GROUP);
+}
+
+function sd_add_checklist(frm) {
+	frappe.prompt(
+		[
+			{ fieldname: "checklist", fieldtype: "Link", options: "Servicedesk Checklist", label: "Vorlage" },
+			{ fieldname: "text", fieldtype: "Data", label: "oder einzelner Schritt" },
+		],
+		async (values) => {
+			if (!values.checklist && !values.text) return;
+			if (frm.is_dirty()) await frm.save();
+			await frappe.call("servicedesk.checklists.add", { issue: frm.docname, ...values });
+			await sd_reload(frm);
+		},
+		"Checkliste einfügen",
+		"Einfügen"
+	);
+}
+
+function sd_render_checklist(frm) {
+	const rows = frm.doc.sd_checklist || [];
+	const box = frm.get_field("sd_checklist_html").$wrapper;
+	const esc = frappe.utils.escape_html;
+	box.html(
+		rows
+			.map(
+				(r) => `<label class="sd-check"><input type="checkbox" data-row="${esc(r.name)}" ${r.done ? "checked" : ""}>
+				<span class="${r.done ? "done" : ""}">${esc(r.text)}</span>${r.done_by ? `<small class="text-muted">${esc(frappe.user.full_name(r.done_by))}</small>` : ""}</label>`
+			)
+			.join("")
+	);
+	box.find("input").on("change", async (e) => {
+		const row = rows.find((r) => r.name === e.target.dataset.row);
+		const r = await frappe.call("servicedesk.checklists.tick", { issue: frm.docname, row: row.name, done: e.target.checked ? 1 : 0 });
+		// Auch lokal nachtragen, sonst überschreibt das nächste Speichern den Haken
+		Object.assign(row, r.message);
+		sd_render_checklist(frm);
+	});
+}
+
+function sd_merge(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: "Mit anderem Ticket zusammenführen",
+		fields: [
+			{
+				fieldname: "target",
+				fieldtype: "Link",
+				options: "Issue",
+				label: "Zielticket",
+				reqd: 1,
+				description: `Nachrichten, Dateien und Zeiten von ${frm.docname} wandern dorthin, ${frm.docname} wird geschlossen. Das lässt sich nicht rückgängig machen.`,
+				get_query: () => ({ filters: { customer: frm.doc.customer, name: ["!=", frm.docname], sd_merged_into: ["is", "not set"] } }),
+			},
+		],
+		primary_action_label: "Zusammenführen",
+		primary_action: async ({ target }) => {
+			if (frm.is_dirty()) await frm.save();
+			const r = await frappe.call({ method: "servicedesk.merge.merge", args: { issue: frm.docname, target }, btn: dialog.get_primary_btn() });
+			dialog.hide();
+			frappe.set_route("Form", "Issue", r.message);
+		},
+	});
+	dialog.show();
 }
 
 function sd_mail_warning(error) {

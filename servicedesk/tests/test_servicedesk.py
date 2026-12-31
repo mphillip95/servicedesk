@@ -34,6 +34,11 @@ class ServicedeskTestCase(FrappeTestCase):
 
 	def setUp(self):
 		frappe.set_user("Administrator")
+		# Die Testumgebung baut keine Stylesheets, E-Mails und Druckformate verlangen aber danach
+		frappe.local.assets_json = frappe._dict()
+		# Einzelne Tests speichern fest (Seitenaufrufe), deren Zeiten dürfen hier nicht mehr stören
+		for doctype in ("Timesheet Detail", "Timesheet", "Ticket Time Entry"):
+			frappe.db.delete(doctype)
 		conf = frappe.get_doc("Servicedesk Settings")
 		conf.update(
 			{
@@ -48,6 +53,11 @@ class ServicedeskTestCase(FrappeTestCase):
 				"mail_on_status": 0,
 				"mail_on_close": 0,
 				"mail_staff": 0,
+				"remind_days": 3,
+				"close_days": 10,
+				"m365_enabled": 0,
+				"booking_enabled": 0,
+				"report_send": "Erst nach Freigabe",
 				"rmm_alerts": 0,
 				"vuln_enabled": 0,
 				"portal_devices": 1,

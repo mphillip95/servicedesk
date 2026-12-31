@@ -88,6 +88,22 @@ def make_activity(name="Service", rate=100) -> str:
 	return name
 
 
+def make_item(name: str) -> str:
+	if not frappe.db.exists("Item", name):
+		item = frappe.new_doc("Item")
+		item.update(
+			{
+				"item_code": name,
+				"item_name": name,
+				"item_group": "All Item Groups",
+				"stock_uom": "Nos",
+				"is_stock_item": 0,
+			}
+		)
+		item.insert(ignore_permissions=True)
+	return name
+
+
 def demo():
 	"""Beispieldaten für den Browsertest."""
 	before_tests()
@@ -97,6 +113,14 @@ def demo():
 	customer = make_customer("Muster Bau GmbH", "kunde@example.com")
 	make_activity()
 	frappe.db.set_single_value("Servicedesk Settings", {"default_activity_type": "Service"})
+	conf = frappe.get_doc("Servicedesk Settings")
+	conf.update(
+		{
+			**{"m365_enabled": 1, "m365_user": "tech@example.com", "m365_mailbox": "tech@example.com"},
+			**{"m365_tenant": "test", "m365_client": "test", "m365_secret": "test", "booking_enabled": 1},
+		}
+	)
+	conf.save(ignore_permissions=True)
 	device = frappe.new_doc("Servicedesk Device")
 	device.update({"hostname": "PC-EMPFANG", "customer": customer, "operating_system": "Windows 11 Pro"})
 	device.insert(ignore_permissions=True)

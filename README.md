@@ -45,6 +45,14 @@ Der ERPNext-Status (`Open`/`On Hold`/`Closed`) läuft im Hintergrund mit, weil S
 
 **Verknüpfte Tickets:** Über das Feld für das übergeordnete Ticket hängen Meldungen zur selben Ursache zusammen. Antworten und Schließen gehen auf Wunsch an alle.
 
+**Zusammenführen:** Doppelte Tickets desselben Kunden lassen sich vereinen. Nachrichten, Dateien und Zeiten wandern ins Zielticket. Das geht nicht rückgängig.
+
+**Checklisten** kommen aus Vorlagen, von Hand oder automatisch über die Ticketart. Vier Vorlagen sind dabei.
+
+**Erinnern und schließen:** Wartet ein Ticket auf den Kunden, bekommt er nach 3 Tagen eine Erinnerung. Nach 10 Tagen schließt es sich. Beides ist einstellbar. Ohne zugestellte Erinnerung wird nie geschlossen.
+
+**Ablaufendes:** Für Domains, Zertifikate, Lizenzen und Garantien entsteht rechtzeitig ein Ticket, ebenso vor dem Ende eines Wartungsvertrags. Bei Zertifikaten wird das Datum täglich vom Server gelesen, alle anderen Daten werden von Hand eingetragen.
+
 **Wiederkehrende Tickets** und **Textbausteine** haben eigene Listen im Servicedesk-Arbeitsbereich. Ein wiederkehrendes Ticket wird erst neu angelegt, wenn das vorige geschlossen ist.
 
 ## E-Mail
@@ -64,7 +72,13 @@ Jede Zeit landet als Zeile in einem Timesheet-Entwurf je Mitarbeiter und Kunde (
 
 ## Wartungsverträge
 
-Ein **Servicedesk Contract** enthält ein Stundenkontingent pro Monat, Quartal, Jahr oder für die ganze Laufzeit, auf Wunsch mit Übertrag. Verrechenbare Zeiten zehren zuerst das Kontingent auf, erst der Rest wird verrechenbar ins Timesheet übertragen. Techniker werden vor dem Aufbrauchen gewarnt, Kunden sehen den Stand im Portal. Die Vertragsgebühr selbst wird nicht automatisch in Rechnung gestellt.
+Ein **Servicedesk Contract** enthält ein Stundenkontingent pro Monat, Quartal, Jahr oder für die ganze Laufzeit, auf Wunsch mit Übertrag. Verrechenbare Zeiten zehren zuerst das Kontingent auf, erst der Rest wird verrechenbar ins Timesheet übertragen. Techniker werden vor dem Aufbrauchen gewarnt, Kunden sehen den Stand im Portal. 
+
+## Abrechnung
+
+Am Kunden **Servicedesk → Abrechnen** wählen. Der Rechnungsentwurf enthält offene verrechenbare Zeiten, fällige Vertragsgebühren und Material aus erledigten Einsätzen. Timesheet-Entwürfe bis zum Stichtag werden dabei gebucht. Die Rechnung selbst bleibt ein Entwurf. Steuern und Preise vor dem Buchen prüfen. Vorher in den Einstellungen den Artikel für Arbeitszeit wählen, am Vertrag Gebühr und Artikel.
+
+Zeiträume einer Gebühr werden immer voll berechnet, nicht anteilig.
 
 ## Kundenportal
 
@@ -73,6 +87,29 @@ Unter `/servicedesk`. Kunden sehen alle Tickets ihrer Firma, auch die von Kolleg
 ## Kundenauswertung
 
 **Servicedesk Customer Report** anlegen, Kunde und Zeitraum wählen, optional nach Ticketart filtern, **PDF öffnen**. Enthalten sind alle Tickets, die im Zeitraum gemeldet oder bearbeitet wurden, samt Zeiteinträgen. Die Texte der Zeiteinträge sind im PDF für den Kunden lesbar.
+
+Am Kunden lässt sich ein **monatlicher Servicebericht** einschalten. Er entsteht am 1. für den Vormonat und geht erst nach Freigabe oder sofort hinaus, je nach Einstellung. Im Portal verborgene Tickets sind nicht enthalten.
+
+## Vor-Ort-Einsätze und Microsoft 365
+
+Einsätze plant man im Ticket. Mit verbundenem Kalender erscheinen sie in Outlook. Verschiebt man sie dort, zieht ERPNext innerhalb von 15 Minuten nach und informiert den Kunden. Löscht man sie dort, wird der Techniker gewarnt, dem Kunden aber nicht automatisch abgesagt.
+
+**Verbinden:**
+
+1. Im [Entra Admin Center](https://entra.microsoft.com) unter **App-Registrierungen** eine App anlegen.
+2. **API-Berechtigungen → Microsoft Graph → Anwendungsberechtigungen → `Calendars.ReadWrite`** hinzufügen und die Administratorzustimmung erteilen.
+3. Unter **Zertifikate & Geheimnisse** einen geheimen Clientschlüssel erstellen.
+4. Den Zugriff auf das eine Postfach beschränken. Ohne diesen Schritt darf die App in alle Kalender des Unternehmens schreiben. In der Exchange Online PowerShell, mit einer E-Mail-aktivierten Sicherheitsgruppe, in der nur dieses Postfach ist:
+
+   ```powershell
+   New-ApplicationAccessPolicy -AppId "ANWENDUNGS-ID" -PolicyScopeGroupId "servicedesk-kalender@firma.example" -AccessRight RestrictAccess -Description "Servicedesk"
+   ```
+
+   Microsoft bietet dafür inzwischen auch „RBAC for Applications“ an. Beides erfüllt den Zweck.
+
+5. Verzeichnis-ID, Anwendungs-ID, Schlüssel, Techniker und Kalender in den **Servicedesk-Einstellungen → Termine** eintragen und **Kalender testen**.
+
+**Buchung durch Kunden:** Kunden sehen im Ticket nur Zeiten, die zu den buchbaren Wochentagen passen und im Kalender samt Fahrtzeit frei sind. Voreingestellt sind Montag bis Mittwoch, 9 bis 12 und 13 bis 17 Uhr. Kunden erfahren nicht, warum eine Zeit belegt ist. ERPNext liest von fremden Terminen nur die Zeiten, nicht die Betreffs. Ist der Kalender nicht erreichbar, lässt sich nichts buchen. Abgeglichen wird der Kalender eines Technikers.
 
 ## Tactical RMM
 

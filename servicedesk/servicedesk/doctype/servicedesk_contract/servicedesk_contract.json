@@ -20,6 +20,13 @@
   "warn_percent",
   "show_in_portal",
   "last_warning",
+  "sb_fee",
+  "fee",
+  "fee_item",
+  "cb_fee",
+  "fee_from",
+  "notice_days",
+  "noticed_for",
   "sb_usage",
   "usage",
   "sb_notes",
@@ -128,6 +135,54 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Letzter Hinweis",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_fee",
+   "fieldtype": "Section Break",
+   "label": "Gebühr"
+  },
+  {
+   "description": "Netto. Leer lassen, wenn der Vertrag anders abgerechnet wird.",
+   "fieldname": "fee",
+   "fieldtype": "Currency",
+   "label": "Gebühr je Zeitraum",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "fee",
+   "fieldname": "fee_item",
+   "fieldtype": "Link",
+   "label": "Artikel für die Rechnung",
+   "mandatory_depends_on": "fee",
+   "options": "Item"
+  },
+  {
+   "fieldname": "cb_fee",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "fee",
+   "description": "Zeiträume, die davor begonnen haben, gelten als bereits berechnet.",
+   "fieldname": "fee_from",
+   "fieldtype": "Date",
+   "label": "Abrechnen ab",
+   "mandatory_depends_on": "fee"
+  },
+  {
+   "default": "30",
+   "depends_on": "end_date",
+   "fieldname": "notice_days",
+   "fieldtype": "Int",
+   "label": "Vor Vertragsende erinnern (Tage)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "noticed_for",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Erinnert für",
    "no_copy": 1,
    "read_only": 1
   },
