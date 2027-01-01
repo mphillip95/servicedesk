@@ -1,7 +1,5 @@
-{% extends "templates/web.html" %}
+{% extends "servicedesk/templates/servicedesk_portal.html" %}
 {% block title %}{{ title | e }}{% endblock %}
-{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">{% endblock %}
-{% block breadcrumbs %}{% endblock %}
 {% block page_content %}
 <div class="sdp sdp-narrow">
 	{% if article %}

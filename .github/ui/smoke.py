@@ -29,6 +29,74 @@ def shot(page, name):
 	page.screenshot(path=OUT / f"{name}.png", full_page=True)
 
 
+def check_width(page):
+	width = page.evaluate("document.documentElement.scrollWidth")
+	assert width <= 390, f"{page.url} ist am Handy {width}px breit"
+
+
+def run_app(browser, customer):
+	"""Dasselbe als App am Handy: Techniker arbeitet ein Ticket ab, Kunde sieht es, Offline-Seite."""
+	phone = login(
+		browser, "tech@example.com", viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True
+	)
+	phone.goto("/servicedesk/start")
+	expect(phone).to_have_url(re.compile("/servicedesk/technik"))
+	expect(phone.get_by_role("heading", name="Tickets")).to_be_visible(timeout=20000)
+	expect(phone.locator(".list a").first).to_be_visible()
+	shot(phone, "30-app-liste")
+	check_width(phone)
+	phone.get_by_role("link", name="Neu", exact=True).click()
+	phone.get_by_label("Kunde").fill("Muster")
+	phone.get_by_role("button", name="Muster Bau GmbH").click(timeout=20000)
+	phone.get_by_label("Betreff").fill("Monitor flackert")
+	phone.get_by_label("Beschreibung").fill("Vor Ort gemeldet")
+	shot(phone, "31-app-neu")
+	phone.get_by_role("button", name="Ticket anlegen").click()
+	expect(phone.get_by_role("heading", name="Monitor flackert")).to_be_visible(timeout=20000)
+	phone.get_by_role("button", name="Jetzt bearbeiten").click()
+	expect(phone.locator("#clock")).to_be_visible(timeout=20000)
+	expect(phone.locator("main .status")).to_have_text("In Bearbeitung")
+	shot(phone, "32-app-ticket")
+	check_width(phone)
+	phone.get_by_text("Interne Notiz", exact=True).click()
+	phone.get_by_label("Text", exact=True).fill("Kabel war lose")
+	phone.get_by_role("button", name="Notiz speichern").click()
+	expect(phone.locator("article.intern")).to_contain_text("Kabel war lose", timeout=20000)
+	phone.get_by_label("Text", exact=True).fill("Der Monitor ist repariert.")
+	phone.get_by_label("Auch per E-Mail").uncheck()
+	phone.locator("input[type=file]").set_input_files(
+		{"name": "foto.txt", "mimeType": "text/plain", "buffer": b"Foto"}
+	)
+	phone.get_by_role("button", name="Senden").click()
+	expect(phone.locator("article.wir")).to_contain_text("foto.txt", timeout=20000)
+	phone.locator("#clock").get_by_role("button", name="Stoppen").click()
+	phone.get_by_label("Was wurde gemacht?").fill("Kabel getauscht")
+	shot(phone, "33-app-uhr")
+	phone.get_by_role("button", name="Speichern", exact=True).click()
+	expect(phone.locator(".times")).to_contain_text("Kabel getauscht", timeout=20000)
+	expect(phone.locator("#clock")).to_be_hidden()
+	shot(phone, "34-app-verlauf")
+	check_width(phone)
+
+	customer.goto("/servicedesk/start")
+	expect(customer).to_have_url(re.compile("/servicedesk$"))
+	customer.evaluate("document.documentElement.classList.add('sd-app')")
+	expect(customer.locator(".sdp-bar")).to_be_visible()
+	expect(customer.locator(".navbar").first).to_be_hidden()
+	expect(customer.get_by_text("Monitor flackert")).to_be_visible()
+	shot(customer, "35-app-kunde")
+	check_width(customer)
+
+	manifest = phone.context.new_cdp_session(phone).send("Page.getAppManifest")
+	assert manifest["url"] and not manifest["errors"], manifest
+	phone.evaluate("async () => { await navigator.serviceWorker.ready }")
+	phone.context.set_offline(True)
+	phone.goto("/servicedesk/technik")
+	expect(phone.get_by_role("heading", name="Keine Verbindung")).to_be_visible()
+	shot(phone, "36-app-offline")
+	return phone
+
+
 def run(p):
 	browser = p.chromium.launch()
 	customer = login(browser, "kunde@example.com", viewport={"width": 1100, "height": 800})
@@ -194,7 +262,9 @@ def run(p):
 	else:
 		raise AssertionError("Kein PDF erzeugt")
 
-	errors = [e for page in (customer, tech, admin) for e in page.errors]
+	phone = run_app(browser, customer)
+
+	errors = [e for page in (customer, tech, admin, phone) for e in page.errors]
 	assert not errors, errors
 	print("Browsertest vollständig durchlaufen")
 

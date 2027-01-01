@@ -82,6 +82,17 @@ Zeiträume einer Gebühr werden immer voll berechnet, nicht anteilig.
 
 Unter `/servicedesk`. Kunden sehen alle Tickets ihrer Firma, auch die von Kollegen. Nicht sichtbar sind Kommentare, Zeiten, E-Mails an Dritte und Anhänge, die nicht ausdrücklich mitgeschickt wurden.
 
+## App fürs Handy
+
+Techniker und Kunden öffnen dieselbe Adresse `https://DEINE-SEITE/servicedesk/start` und melden sich an. Techniker (Rolle Support Team) landen in der Technikeransicht, Kunden bei ihren Tickets.
+
+- **Android, Windows:** Im Hinweis auf **Installieren** tippen, oder im Browsermenü „App installieren“.
+- **iPhone, iPad:** In Safari **Teilen → Zum Home-Bildschirm**.
+
+Die Technikeransicht kann Tickets suchen, anlegen und übernehmen, die Uhr starten und stoppen, antworten, interne Notizen und Fotos anhängen, Checklisten abhaken und zeigt die nächsten Einsätze mit Karte und Telefon. Alles Übrige bleibt in ERPNext.
+
+Die App braucht HTTPS und eine Internetverbindung. Auf dem Gerät wird nur eine Offline-Seite gespeichert, keine Tickets.
+
 ## Kundenauswertung
 
 **Servicedesk Customer Report** anlegen, Kunde und Zeitraum wählen, optional nach Ticketart filtern, **PDF öffnen**. Enthalten sind alle Tickets, die im Zeitraum gemeldet oder bearbeitet wurden, samt Zeiteinträgen. Die Texte der Zeiteinträge sind im PDF für den Kunden lesbar.

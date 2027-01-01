@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Servicedesk</title>
+	<link rel="icon" href="/assets/servicedesk/images/servicedesk.svg">
+	<link rel="stylesheet" href="/assets/servicedesk/css/technik.css?v={{ asset_version }}">
+	{% include "servicedesk/templates/servicedesk_app_head.html" %}
+	<script>window.frappe = {};</script>
+	<!-- csrf_token -->
+</head>
+<body data-me="{{ me | e }}">
+	<main id="view" tabindex="-1"></main>
+	<div id="toast" role="status"></div>
+	<footer>
+		<div id="clock" hidden></div>
+		<nav aria-label="Bereiche"><a href="#">Tickets</a><a href="#neu">Neu</a><a href="/app/servicedesk">ERPNext</a><button type="button" data-sd-logout>Abmelden</button></nav>
+	</footer>
+	<script defer src="/assets/servicedesk/js/technik.js?v={{ asset_version }}"></script>
+</body>
+</html>

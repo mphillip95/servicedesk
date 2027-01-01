@@ -1,7 +1,5 @@
-{% extends "templates/web.html" %}
+{% extends "servicedesk/templates/servicedesk_portal.html" %}
 {% block title %}{{ title | e }}{% endblock %}
-{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">{% endblock %}
-{% block breadcrumbs %}{% endblock %}
 {% macro file_link(f) %}<a class="sdp-file" href="/api/method/servicedesk.api.portal.download?ticket={{ ticket.name | urlencode }}&file={{ f.name | urlencode }}">{{ f.file_name | e }}</a>{% endmacro %}
 {% block page_content %}
 <div class="sdp sdp-narrow" data-ticket="{{ ticket.name | e }}">

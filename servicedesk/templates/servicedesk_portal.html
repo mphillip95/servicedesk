@@ -1,0 +1,12 @@
+{% extends "templates/web.html" %}
+{% block head_include %}<link rel="stylesheet" href="/assets/servicedesk/css/portal.css?v={{ asset_version }}">
+{% include "servicedesk/templates/servicedesk_app_head.html" %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block footer %}{{ super() }}
+<nav class="sdp-bar" aria-label="Servicedesk">
+	{% for href, label in [("/servicedesk", "Tickets"), ("/servicedesk/neu", "Neu")] + ([("/servicedesk/wissen", "Hilfe")] if wissen else []) %}
+	<a href="{{ href }}" {% if "/" ~ path == href %}aria-current="page"{% endif %}>{{ label }}</a>
+	{% endfor %}
+	<button type="button" data-sd-logout>Abmelden</button>
+</nav>
+{% endblock %}
