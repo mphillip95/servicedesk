@@ -46,7 +46,13 @@ module.exports = class ServicedeskWissen extends Plugin {
 			body: JSON.stringify(body),
 			throw: false,
 		});
-		if (response.status === 401 || response.status === 403) throw new Error("ERPNext lehnt den Schlüssel ab.");
+		if (response.status === 401) {
+			const [key, secret] = this.token.split(":");
+			throw new Error(
+				`ERPNext kennt diesen Schlüssel nicht (401). Eingetragen sind Schlüssel ${key.slice(0, 4)}… mit ${key.length} Zeichen und ein Geheimnis mit ${secret.length} Zeichen.`
+			);
+		}
+		if (response.status === 403) throw new Error("Der Schlüssel stimmt, aber dem Benutzer fehlt die Rolle „Servicedesk Wissen“ (403).");
 		if (response.status !== 200) throw new Error(`ERPNext antwortet mit HTTP ${response.status}.`);
 		return response.json.message;
 	}
@@ -55,6 +61,10 @@ module.exports = class ServicedeskWissen extends Plugin {
 		if (this.busy) return;
 		if (!this.settings.url.startsWith("https://") || !this.token) {
 			if (manual) new Notice("Bitte zuerst Adresse und Schlüssel in den Einstellungen eintragen.");
+			return;
+		}
+		if (!/^[^\s:]+:[^\s:]+$/.test(this.token)) {
+			if (manual) new Notice("Der Schlüssel hat nicht die Form Schlüssel:Geheimnis (ein Doppelpunkt, keine Leerzeichen).");
 			return;
 		}
 		this.busy = true;
