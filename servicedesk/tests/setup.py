@@ -166,3 +166,8 @@ def demo():
 	)
 	article.insert(ignore_permissions=True)
 	frappe.db.commit()
+
+
+def forget_patches():
+	"""Nur in der CI: Eine Neuinstallation hakt alle Patches ungelaufen ab. Danach führt migrate sie wirklich aus."""
+	frappe.db.delete("Patch Log", {"patch": ["like", "%servicedesk%"]})

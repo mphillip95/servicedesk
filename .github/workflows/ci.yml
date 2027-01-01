@@ -35,8 +35,11 @@ jobs:
         run: bench --site test_site run-tests --app servicedesk
       - name: Migration und Deinstallation
         working-directory: /home/runner/frappe-bench
+        shell: bash
         run: |
-          bench --site test_site migrate
+          bench --site test_site execute servicedesk.tests.setup.forget_patches
+          bench --site test_site migrate | tee ~/migrate.log
+          test "$(grep -c 'Executing execute:.*servicedesk' ~/migrate.log)" = "$(grep -c servicedesk "$GITHUB_WORKSPACE/servicedesk/patches.txt")"
           bench --site test_site uninstall-app servicedesk --yes --no-backup
   ui:
     runs-on: ubuntu-24.04
