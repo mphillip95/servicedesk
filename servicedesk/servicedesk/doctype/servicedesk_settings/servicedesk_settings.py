@@ -6,9 +6,15 @@ from frappe.model.document import Document
 from frappe.utils import cint, get_time, now_datetime
 from frappe.utils.scheduler import is_scheduler_disabled
 
+# Schreiben die Hintergrundjobs. Ein länger geöffnetes Formular brächte beim Speichern alte Werte zurück
+RESULTS = ("rmm_last_sync", "rmm_last_result", "vuln_last_run", "vuln_last_result", "vuln_unknown")
+
 
 class ServicedeskSettings(Document):
 	def validate(self):
+		before = self.get_doc_before_save()
+		for field in RESULTS if before else ():
+			self.set(field, before.get(field))
 		for field in ("rmm_api_url", "rmm_web_url"):
 			value = (self.get(field) or "").strip().rstrip("/")
 			if value:

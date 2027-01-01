@@ -579,6 +579,16 @@ class TestVulnerabilities(ServicedeskTestCase):
 		self.assertEqual(issue.sd_internal, 1)
 		for part in ("V-1", "V-2", "mindestens 24.09"):
 			self.assertIn(part, issue.description)
+		version = frappe.get_doc("Servicedesk Software Version", {"product": "7-Zip", "version": "22.01"})
+		self.assertEqual(version.device_names, "V-1, V-2")
+		frappe.set_user(TECH)
+		rows = vulnerabilities.get_devices(version.name)
+		self.assertEqual(
+			[(r.hostname, r.customer) for r in rows], [("V-1", self.customer), ("V-2", self.customer)]
+		)
+		frappe.set_user(ANNA)
+		self.assertRaises(frappe.PermissionError, vulnerabilities.get_devices, version.name)
+		frappe.set_user("Administrator")
 		unknown = json.loads(frappe.db.get_single_value("Servicedesk Settings", "vuln_unknown"))
 		self.assertEqual(unknown, [["Exotisch", 1]])
 
@@ -590,6 +600,12 @@ class TestVulnerabilities(ServicedeskTestCase):
 		self.assertEqual(self.open_tickets(self.customer), [], "Bewusst geschlossen, nicht sofort neu melden")
 		self.run_check({"V-1": [old], "V-2": [old]})
 		self.assertEqual(len(self.open_tickets(self.customer)), 1, "V-2 ist wieder verwundbar")
+
+	def test_open_form_keeps_results(self):
+		stale = frappe.get_doc("Servicedesk Settings")
+		frappe.db.set_single_value("Servicedesk Settings", {"rmm_last_result": "neu"}, update_modified=False)
+		stale.save()
+		self.assertEqual(frappe.db.get_single_value("Servicedesk Settings", "rmm_last_result"), "neu")
 
 	def test_ticket_closes_when_fixed(self):
 		self.run_check({"V-3": [("7-Zip 22.01", "22.01")]})

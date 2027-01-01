@@ -106,6 +106,7 @@ def save_result(**values):
 
 def run() -> str:
 	devices, unknown = read_software()
+	update_device_names()
 	commit()
 	checked, failed = check_versions()
 	tickets = update_tickets() if frappe.db.get_single_value("Servicedesk Settings", "vuln_tickets") else 0
@@ -230,6 +231,41 @@ def remove_inactive():
 	for name in frappe.get_all("Servicedesk Software Version", pluck="name", limit_page_length=0):
 		if name not in installed:
 			frappe.db.delete("Servicedesk Software Version", {"name": name})
+
+
+def update_device_names():
+	"""Gerätenamen an der Programmversion, damit schon die Liste zeigt, wo sie installiert ist."""
+	hosts = dict(
+		frappe.get_all("Servicedesk Device", fields=["name", "hostname"], as_list=True, limit_page_length=0)
+	)
+	installed = {}
+	for row in frappe.get_all(
+		"Servicedesk Device Software", fields=["device", "software_version"], limit_page_length=0
+	):
+		installed.setdefault(row.software_version, set()).add(hosts.get(row.device) or row.device)
+	for name in frappe.get_all("Servicedesk Software Version", pluck="name", limit_page_length=0):
+		names = ", ".join(sorted(installed.get(name, ())))
+		frappe.db.set_value(
+			"Servicedesk Software Version", name, "device_names", names, update_modified=False
+		)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_devices(version: str) -> list[dict]:
+	frappe.has_permission("Servicedesk Software Version", "read", throw=True)
+	names = frappe.get_all(
+		"Servicedesk Device Software", {"software_version": version}, pluck="device", limit_page_length=0
+	)
+	rows = frappe.get_list(
+		"Servicedesk Device",
+		{"name": ["in", names or [""]], "active": 1},
+		["name", "hostname", "customer", "rmm_client", "logged_in_user", "status"],
+		order_by="customer asc, hostname asc",
+		limit_page_length=0,
+	)
+	for row in rows:
+		row.customer_name = row.customer and frappe.db.get_value("Customer", row.customer, "customer_name")
+	return rows
 
 
 # --- Schwachstellen ---

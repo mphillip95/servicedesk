@@ -124,6 +124,13 @@ def demo():
 	device = frappe.new_doc("Servicedesk Device")
 	device.update({"hostname": "PC-EMPFANG", "customer": customer, "operating_system": "Windows 11 Pro"})
 	device.insert(ignore_permissions=True)
+	from servicedesk.integrations import vulnerabilities
+
+	software = [{"name": "7-Zip 22.01 (x64)", "version": "22.01"}]
+	vulnerabilities.save_software(
+		device, software, vulnerabilities.load_products(), vulnerabilities.Counter()
+	)
+	vulnerabilities.update_device_names()
 	contract = frappe.new_doc("Servicedesk Contract")
 	contract.update(
 		{
