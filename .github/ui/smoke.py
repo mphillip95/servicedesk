@@ -143,7 +143,7 @@ def run(p):
 	shot(tech, "25-update-auswahl")
 	dialog.get_by_role("button", name="Update starten").click()
 	tech.locator(".modal.show").last.get_by_role("button", name="Yes").click()
-	expect(tech.get_by_text("Wartet").first).to_be_visible(timeout=30000)
+	expect(tech.locator(".list-row .indicator-pill", has_text="Wartet").first).to_be_visible(timeout=30000)
 	shot(tech, "26-updates")
 	tech.goto("/app/servicedesk-uebersicht")
 	expect(tech.get_by_text("Stundenkontingente")).to_be_visible(timeout=60000)

@@ -85,9 +85,10 @@ class TestUpdates(ServicedeskTestCase):
 
 	def start(self, *hosts, product="7-Zip", **kwargs):
 		frappe.set_user(PATCHER)
-		count = updates.start([{"device": self.devices[h], "product": product} for h in hosts], **kwargs)
-		frappe.set_user("Administrator")
-		return count
+		try:
+			return updates.start([{"device": self.devices[h], "product": product} for h in hosts], **kwargs)
+		finally:
+			frappe.set_user("Administrator")
 
 	def state(self, host):
 		return frappe.get_last_doc("Servicedesk Update", {"hostname": host})
