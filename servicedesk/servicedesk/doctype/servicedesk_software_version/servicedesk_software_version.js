@@ -1,5 +1,8 @@
 frappe.ui.form.on("Servicedesk Software Version", {
 	async refresh(frm) {
+		if (frappe.user.has_role("Servicedesk Updates")) {
+			frm.add_custom_button("Update verteilen", () => servicedesk_updates({ version: frm.docname })).addClass("btn-primary");
+		}
 		const { message: rows } = await frappe.call({
 			method: "servicedesk.integrations.vulnerabilities.get_devices",
 			args: { version: frm.docname },

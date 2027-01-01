@@ -117,6 +117,14 @@ API-Schlüssel eines Benutzers mit Leserechten auf Agents eintragen. Alle 15 Min
 
 **Schwachstellen** (braucht *List Software*): Jede Nacht wird die installierte Software mit der [NVD](https://nvd.nist.gov) und der CISA-Liste ausgenutzter Lücken verglichen. Pro Kunde entsteht ein Ticket mit Geräten, Programmen und der Mindestversion. An die NVD gehen nur Produkt und Version, keine Kundendaten. Geprüft werden nur Programme aus der Liste **Servicedesk Software Product**. Windows-Updates gehören nicht dazu. Ein Treffer ist ein Hinweis, kein Beweis, und kein Treffer keine Garantie.
 
+**Updates verteilen** (standardmäßig aus): Aus dem Schwachstellenticket oder der Programmversion lässt sich die neueste Version über Chocolatey auf ausgewählten Geräten installieren.
+
+1. In Tactical RMM eine Rolle nur mit *List Software*, *Manage Software* und *List Pending Actions* anlegen, dazu einen Benutzer und einen eigenen API-Schlüssel.
+2. In den Servicedesk-Einstellungen unter **Schwachstellen → Updates verteilen** einschalten und den Schlüssel eintragen.
+3. Berechtigten Technikern die Rolle **Servicedesk Updates** geben.
+
+Installiert werden nur Programme mit hinterlegtem Chocolatey-Paket, das nur ein System Manager ändern kann. Je Gerät läuft ein Update nach dem anderen, Server müssen einzeln ausgewählt werden. Danach wird die Softwareliste neu gelesen: „Aktualisiert“ heißt, dass die alte Version wirklich weg ist. Meldet sich ein Gerät nicht, wird das Update nicht doppelt gestartet, sondern als „Unklar“ markiert. Zuerst an einem einzelnen Gerät ausprobieren.
+
 ## Wissensdatenbank und Obsidian
 
 Artikel entstehen in Obsidian oder aus einem Ticket (**Als Wissensartikel speichern**). Obsidian führt: Artikel mit einer Notiz werden dort bearbeitet.

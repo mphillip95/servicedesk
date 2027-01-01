@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-31 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "hostname",
+  "customer",
+  "issue",
+  "cb1",
+  "status",
+  "result",
+  "from_version",
+  "to_version",
+  "sb1",
+  "started_by",
+  "start_after",
+  "started_on",
+  "finished_on",
+  "cb2",
+  "device",
+  "package",
+  "last_action",
+  "sb2",
+  "output"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Programm",
+   "options": "Servicedesk Software Product",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "hostname",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Gerät",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kunde",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issue",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Ticket",
+   "options": "Issue",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Wartet",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Wartet\nLäuft\nAktualisiert\nNicht aktualisiert\nFehlgeschlagen\nUnklar\nAbgebrochen",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Small Text",
+   "label": "Hinweis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "from_version",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Version vorher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_version",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Version nachher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Ablauf"
+  },
+  {
+   "fieldname": "started_by",
+   "fieldtype": "Link",
+   "label": "Beauftragt von",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "start_after",
+   "fieldtype": "Datetime",
+   "label": "Frühestens ab",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Gestartet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finished_on",
+   "fieldtype": "Datetime",
+   "label": "Beendet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Gerät im Servicedesk",
+   "options": "Servicedesk Device",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "package",
+   "fieldtype": "Data",
+   "label": "Chocolatey-Paket",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_action",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Letzter RMM-Auftrag davor",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Ausgabe von Chocolatey"
+  },
+  {
+   "fieldname": "output",
+   "fieldtype": "Code",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Servicedesk",
+ "name": "Servicedesk Update",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Support Team"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Servicedesk Updates"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "hostname"
+}

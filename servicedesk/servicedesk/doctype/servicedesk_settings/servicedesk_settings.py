@@ -26,6 +26,8 @@ class ServicedeskSettings(Document):
 						).format(self.meta.get_label(field))
 					)
 			self.set(field, value)
+		if self.patch_enabled and not self.rmm_enabled:
+			frappe.throw(_("Updates lassen sich nur verteilen, wenn Tactical RMM verbunden ist."))
 		if self.booking_enabled and not self.m365_enabled:
 			frappe.throw(
 				_("Kunden können nur buchen, wenn der Kalender verbunden ist. Sonst gäbe es Doppelbuchungen.")

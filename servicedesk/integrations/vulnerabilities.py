@@ -61,10 +61,20 @@ PRODUCTS = {
 
 
 def add_products():
+	from servicedesk.integrations.updates import PACKAGES
+
 	for product, (cpe, patterns) in PRODUCTS.items():
 		if not frappe.db.exists("Servicedesk Software Product", product):
 			doc = frappe.new_doc("Servicedesk Software Product")
-			doc.update({"product": product, "cpe": cpe, "patterns": patterns, "active": 1})
+			doc.update(
+				{
+					"product": product,
+					"cpe": cpe,
+					"patterns": patterns,
+					"active": 1,
+					"choco": PACKAGES.get(product),
+				}
+			)
 			doc.insert(ignore_permissions=True)
 
 

@@ -9,7 +9,8 @@
   "active",
   "patterns",
   "cb1",
-  "cpe"
+  "cpe",
+  "choco"
  ],
  "fields": [
   {
@@ -47,6 +48,14 @@
    "in_list_view": 1,
    "label": "NVD-Kennung (Hersteller:Produkt)",
    "reqd": 1
+  },
+  {
+   "description": "Name auf community.chocolatey.org, z. B. 7zip. Leer = lässt sich nicht verteilen.",
+   "fieldname": "choco",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Chocolatey-Paket für Updates",
+   "permlevel": 1
   }
  ],
  "index_web_pages_for_search": 0,
@@ -78,6 +87,17 @@
    "report": 1,
    "role": "Support Team",
    "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Support Team"
   }
  ],
  "sort_field": "creation",

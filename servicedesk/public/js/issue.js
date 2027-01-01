@@ -82,6 +82,9 @@ function sd_render_buttons(frm) {
 		frm.remove_custom_button(label, SD_GROUP);
 	}
 	if (frm.doc.sd_merged_into) return;
+	if (frm.doc.sd_source === "Schwachstellen" && frappe.user.has_role("Servicedesk Updates")) {
+		frm.add_custom_button("Updates verteilen", () => servicedesk_updates({ issue: frm.docname }));
+	}
 	// Ungespeicherte Änderungen gingen beim Neuladen verloren, deshalb vorher speichern
 	const run = (action) => async () => {
 		if (frm.is_dirty()) await frm.save();

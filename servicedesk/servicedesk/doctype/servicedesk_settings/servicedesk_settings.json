@@ -82,6 +82,10 @@
   "vuln_last_run",
   "vuln_last_result",
   "vuln_unknown",
+  "sb_patch",
+  "patch_enabled",
+  "cb_patch",
+  "patch_api_key",
   "tab_wissen",
   "obsidian_vault",
   "wissen_portal"
@@ -585,6 +589,31 @@
    "hidden": 1,
    "label": "Nicht geprüfte Software",
    "read_only": 1
+  },
+  {
+   "fieldname": "sb_patch",
+   "fieldtype": "Section Break",
+   "label": "Updates verteilen"
+  },
+  {
+   "default": "0",
+   "depends_on": "rmm_enabled",
+   "description": "Nur für Benutzer mit der Rolle „Servicedesk Updates“ und nur für Programme mit hinterlegtem Chocolatey-Paket.",
+   "fieldname": "patch_enabled",
+   "fieldtype": "Check",
+   "label": "Updates aus ERPNext über Tactical RMM installieren"
+  },
+  {
+   "fieldname": "cb_patch",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "patch_enabled",
+   "description": "RMM-Benutzer mit genau diesen Rechten: List Software, Manage Software, List Pending Actions.",
+   "fieldname": "patch_api_key",
+   "fieldtype": "Password",
+   "label": "Eigener API-Schlüssel für Updates",
+   "mandatory_depends_on": "patch_enabled"
   },
   {
    "fieldname": "tab_wissen",

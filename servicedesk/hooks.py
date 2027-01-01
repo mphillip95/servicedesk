@@ -17,7 +17,7 @@ add_to_apps_screen = [
 	}
 ]
 
-app_include_js = ["/assets/servicedesk/js/timer_bar.js"]
+app_include_js = ["/assets/servicedesk/js/timer_bar.js", "/assets/servicedesk/js/updates.js"]
 app_include_css = ["/assets/servicedesk/css/desk.css"]
 
 doctype_js = {
@@ -60,6 +60,7 @@ ignore_links_on_delete = [
 	"Servicedesk Device Software",
 	"Servicedesk Software Version",
 	"Servicedesk Expiry",
+	"Servicedesk Update",
 ]
 
 scheduler_events = {
@@ -68,7 +69,10 @@ scheduler_events = {
 			"servicedesk.integrations.tactical_rmm.scheduled_sync",
 			"servicedesk.appointments.scheduled_pull",
 		],
-		"*/5 * * * *": ["servicedesk.integrations.rmm_alerts.scheduled"],
+		"*/5 * * * *": [
+			"servicedesk.integrations.rmm_alerts.scheduled",
+			"servicedesk.integrations.updates.scheduled",
+		],
 		"20 1 * * *": ["servicedesk.integrations.vulnerabilities.scheduled"],
 		"0 5 * * *": ["servicedesk.recurring.create_due"],
 		"30 5 * * *": ["servicedesk.expiry.run"],

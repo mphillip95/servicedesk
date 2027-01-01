@@ -1,4 +1,4 @@
-"""Liest Agents aus Tactical RMM und pflegt daraus die Geräteliste. Schreibt nie ins RMM."""
+"""Liest Agents aus Tactical RMM und pflegt daraus die Geräteliste. Aufträge ans RMM gibt nur updates.py."""
 
 from datetime import datetime
 
@@ -12,9 +12,19 @@ STATUS = {"online": "Online", "offline": "Offline", "overdue": "Überfällig"}
 TIMEOUT = (10, 60)
 
 
-def fetch(path: str, method: str = "GET", body: dict | None = None):
+class AgentUnreachable(frappe.ValidationError):
+	pass
+
+
+def fetch(
+	path: str,
+	method: str = "GET",
+	body: dict | None = None,
+	key_field: str = "rmm_api_key",
+	raw: bool = False,
+):
 	conf = frappe.get_cached_doc("Servicedesk Settings")
-	key = conf.get_password("rmm_api_key", raise_exception=False)
+	key = conf.get_password(key_field, raise_exception=False)
 	if not (conf.rmm_api_url and key):
 		frappe.throw(_("Bitte API-Adresse und API-Schlüssel hinterlegen."))
 	response = requests.request(
@@ -28,6 +38,8 @@ def fetch(path: str, method: str = "GET", body: dict | None = None):
 	)
 	if response.status_code in (401, 403):
 		frappe.throw(_("Tactical RMM lehnt den API-Schlüssel ab (HTTP {0}).").format(response.status_code))
+	if response.status_code == 400 and "contact the agent" in response.text:
+		raise AgentUnreachable(_("Das Gerät ist nicht erreichbar."))
 	if response.status_code != 200:
 		frappe.throw(
 			_("Tactical RMM antwortet mit HTTP {0}. Stimmt die API-Adresse?").format(response.status_code)
@@ -36,7 +48,7 @@ def fetch(path: str, method: str = "GET", body: dict | None = None):
 		data = response.json()
 	except ValueError:
 		data = None
-	if not isinstance(data, list | dict):
+	if not raw and not isinstance(data, list | dict):
 		frappe.throw(
 			_("Unerwartete Antwort. Bitte die API-Adresse eintragen (api.…), nicht die Weboberfläche.")
 		)

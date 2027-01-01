@@ -113,7 +113,7 @@
    "doctype": "Workspace Link",
    "type": "Card Break",
    "label": "Service und Technik",
-   "link_count": 7,
+   "link_count": 8,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -178,6 +178,17 @@
    "type": "Link",
    "label": "Software mit Schwachstellen",
    "link_to": "Servicedesk Software Version",
+   "link_type": "DocType",
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "doctype": "Workspace Link",
+   "type": "Link",
+   "label": "Verteilte Updates",
+   "link_to": "Servicedesk Update",
    "link_type": "DocType",
    "hidden": 0,
    "is_query_report": 0,

@@ -107,7 +107,11 @@ def make_item(name: str) -> str:
 def demo():
 	"""Beispieldaten für den Browsertest."""
 	before_tests()
-	make_user("tech@example.com", ["Support Team", "Employee", "Projects User"], first_name="Toni")
+	make_user(
+		"tech@example.com",
+		["Support Team", "Employee", "Projects User", "Servicedesk Updates"],
+		first_name="Toni",
+	)
 	make_user("kunde@example.com", ["Customer"], "Website User", first_name="Karin")
 	make_employee("tech@example.com")
 	customer = make_customer("Muster Bau GmbH", "kunde@example.com")
@@ -118,11 +122,20 @@ def demo():
 		{
 			**{"m365_enabled": 1, "m365_user": "tech@example.com", "m365_mailbox": "tech@example.com"},
 			**{"m365_tenant": "test", "m365_client": "test", "m365_secret": "test", "booking_enabled": 1},
+			**{"rmm_enabled": 1, "rmm_api_url": "https://rmm.example.com", "rmm_api_key": "test"},
+			**{"patch_enabled": 1, "patch_api_key": "test"},
 		}
 	)
 	conf.save(ignore_permissions=True)
 	device = frappe.new_doc("Servicedesk Device")
-	device.update({"hostname": "PC-EMPFANG", "customer": customer, "operating_system": "Windows 11 Pro"})
+	device.update(
+		{
+			"hostname": "PC-EMPFANG",
+			"agent_id": "agent-demo",
+			"customer": customer,
+			"operating_system": "Windows 11 Pro",
+		}
+	)
 	device.insert(ignore_permissions=True)
 	from servicedesk.integrations import vulnerabilities
 

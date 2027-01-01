@@ -2,3 +2,4 @@
 
 [post_model_sync]
 servicedesk.integrations.vulnerabilities.update_device_names
+servicedesk.integrations.updates.fill_packages
