@@ -158,7 +158,7 @@
 
 	// --- Liste ---
 
-	const TABS = [["meine", "Meine"], ["frei", "Frei"], ["alle", "Alle offenen"]];
+	const TABS = [["meine", "Meine"], ["frei", "Frei"], ["alle", "Alle"]];
 	const EMPTY = { meine: "Ihnen ist kein offenes Ticket zugewiesen.", frei: "Alle offenen Tickets haben einen Verantwortlichen.", alle: "Es gibt keine offenen Tickets." };
 
 	async function showList(turn) {

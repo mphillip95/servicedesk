@@ -69,7 +69,10 @@ class TestApp(ServicedeskTestCase):
 		)
 		self.assertFalse(frappe.db.get_value("Issue", mobile.create("Frei", take=0), "sd_responsible"))
 		self.assertRaises(frappe.ValidationError, mobile.create, " ")
-		self.assertIn(self.customer, [c.name for c in mobile.customers("SD Kunde")])
+		self.assertIn(
+			(self.customer, "SD Kunde Eins"),
+			[(c.name, c.customer_name) for c in mobile.customers("SD Kunde")],
+		)
 
 	def test_worker_and_manifest(self):
 		response = pwa.worker()

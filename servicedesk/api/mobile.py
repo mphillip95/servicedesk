@@ -189,13 +189,17 @@ def options() -> dict:
 def customers(search: str) -> list[dict]:
 	check_access()
 	like = f"%{search.strip()[:100]}%"
-	return frappe.get_list(
+	names = frappe.get_list(
 		"Customer",
 		filters={"disabled": 0},
 		or_filters=[["name", "like", like], ["customer_name", "like", like]],
-		fields=["name", "customer_name"],
+		pluck="name",
 		order_by="customer_name asc",
 		limit_page_length=10,
+	)
+	# Das Support Team darf Kunden nur auswählen, get_list lässt den Firmennamen dann weg
+	return frappe.get_all(
+		"Customer", {"name": ["in", names or [""]]}, ["name", "customer_name"], order_by="customer_name asc"
 	)
 
 
