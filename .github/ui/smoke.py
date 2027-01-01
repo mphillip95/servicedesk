@@ -58,7 +58,7 @@ def run_app(browser, customer):
 	expect(phone.locator("main .status")).to_have_text("In Bearbeitung")
 	shot(phone, "32-app-ticket")
 	check_width(phone)
-	phone.get_by_text("Interne Notiz", exact=True).click()
+	phone.get_by_role("radio", name="Interne Notiz").check()
 	phone.get_by_label("Text", exact=True).fill("Kabel war lose")
 	phone.get_by_role("button", name="Notiz speichern").click()
 	expect(phone.locator("article.intern")).to_contain_text("Kabel war lose", timeout=20000)
